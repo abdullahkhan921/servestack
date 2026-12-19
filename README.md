@@ -2,10 +2,25 @@
 
 **Course:** Full Stack Web Development Lab (CS-301L) — Air University Islamabad Campus (Fall 2026)  
 **Instructor:** Sir. Hafiz Obaidullah Khan  
+**Jira Board:** https://students-team-fs5bg5hy.atlassian.net/jira/software/projects/SS/boards/3  
 **Group Members:**
 - **Hammad Mehmood** (`241795`) — Team Lead, Auth/RBAC, Orders & POS, Restaurant Panel, Admin Reports & Analytics
 - **Muhammad Abdullah Khan** (`241921`) — Menu & Categories, Inventory & Auto-Reorder, Suppliers, Purchases, Expenses, Promotions, Database Schema
 - **Muhammad Zunoorain Haider** (`241918`) — Rider Module & Live Tracking, Stripe Payments, Pre-trained BERT Reviews & Personalized Recommendations, In-App Chatbot, Google Maps
+
+---
+
+## Project Deliverables & Progress Sequence
+
+> **Current Milestone:** **Deliverable 3 Completed** (Complete NestJS + PostgreSQL Backend, Jira Board, GitHub Repository & Postman Collection). Deliverables 1 & 2 PDFs will be placed in `docs/deliverable-1/` and `docs/deliverable-2/` to maintain full project sequence.
+
+| Deliverable | Scope | Repository Location | Status |
+| :--- | :--- | :--- | :--- |
+| **Deliverable 1** | Project Proposal & Figma Mockups | `docs/deliverable-1/` *(PDF upload pending)* | Completed |
+| **Deliverable 2** | Project Requirement & Design Document (UML, ERD, Architecture) | `docs/deliverable-2/` *(PDF upload pending)* | Completed |
+| **Deliverable 3** | Complete Backend (`NestJS + PostgreSQL + TypeORM`), Jira Board, GitHub Repo & Postman Collection | `backend/`, `jira/`, `postman/` | **Completed** |
+| **Deliverable 4** | React + Bootstrap Frontend (Customer, POS, Admin, Analytics, Rider) & Full Integration | `frontend/` *(Upcoming)* | Remaining |
+| **Deliverable 5** | End-to-End QA Testing, Security Audit & Deployment | `backend/`, `frontend/`, `postman/` | Remaining |
 
 ---
 
