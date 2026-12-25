@@ -9,13 +9,17 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service';
-import { ConfirmPaymentDto, CreatePaymentIntentDto } from './dto/payment.dto';
+import {
+  ConfirmPaymentDto,
+  CreatePaymentIntentDto,
+  WalletPaymentDto,
+} from './dto/payment.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../common/enums';
 
-@ApiTags('Payments (Stripe)')
+@ApiTags('Payments (Stripe, JazzCash & EasyPaisa)')
 @Controller('payments')
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
@@ -28,6 +32,11 @@ export class PaymentsController {
   @Post('confirm')
   confirm(@Body() dto: ConfirmPaymentDto) {
     return this.paymentsService.confirmPayment(dto.orderId, dto.paymentIntentId);
+  }
+
+  @Post('wallet/pay')
+  processWallet(@Body() dto: WalletPaymentDto) {
+    return this.paymentsService.processWalletPayment(dto);
   }
 
   @Post(':orderId/refund')

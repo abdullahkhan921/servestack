@@ -28,6 +28,8 @@ export enum PaymentMethod {
   CARD = 'CARD',
   ONLINE = 'ONLINE',
   STRIPE = 'STRIPE',
+  JAZZCASH = 'JAZZCASH',
+  EASYPAISA = 'EASYPAISA',
 }
 
 export enum PaymentStatus {

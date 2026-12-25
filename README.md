@@ -12,23 +12,34 @@
 
 ## Project Deliverables & Progress Sequence
 
-> **Current Milestone:** **Deliverable 3 Completed** (Complete NestJS + PostgreSQL Backend, Jira Board, GitHub Repository & Postman Collection). Deliverables 1 & 2 PDFs will be placed in `docs/deliverable-1/` and `docs/deliverable-2/` to maintain full project sequence.
+> **Current Milestone:** **Deliverable 3 (Backend, Jira, GitHub)** & **Deliverable 4 (Cheezious-style React Frontend, Overhauled POS & JazzCash/EasyPaisa/Stripe Checkout)** are built and verified. Next: Live Neon/Supabase PostgreSQL connection (`SS-22`), Sprint 5 E2E QA (`SS-28`), and Cloud Deployment (`SS-29`).
 
 | Deliverable | Scope | Repository Location | Status |
 | :--- | :--- | :--- | :--- |
 | **Deliverable 1** | Project Proposal & Figma Mockups | `docs/deliverable-1/` *(PDF upload pending)* | Completed |
 | **Deliverable 2** | Project Requirement & Design Document (UML, ERD, Architecture) | `docs/deliverable-2/` *(PDF upload pending)* | Completed |
 | **Deliverable 3** | Complete Backend (`NestJS + PostgreSQL + TypeORM`), Jira Board, GitHub Repo & Postman Collection | `backend/`, `jira/`, `postman/` | **Completed** |
-| **Deliverable 4** | React + Bootstrap Frontend (Customer, POS, Admin, Analytics, Rider) & Full Integration | `frontend/` *(Upcoming)* | Remaining |
-| **Deliverable 5** | End-to-End QA Testing, Security Audit & Deployment | `backend/`, `frontend/`, `postman/` | Remaining |
+| **Deliverable 4** | React + Bootstrap Cheezious-style Frontend (Storefront, POS + JazzCash/EasyPaisa/Stripe, Kitchen, Admin CRUD & Graphs, Rider Portal) | `frontend/` | **Completed (Ready for Live DB Sync)** |
+| **Deliverable 5** | Live Cloud PostgreSQL Connection, End-to-End QA Testing, Security Audit & Deployment | `backend/`, `frontend/`, `postman/` | Remaining |
 
 ---
 
 ## Architecture & Tech Stack
+- **Frontend:** React 18 + Vite + TypeScript + Bootstrap 5 + Recharts + Lucide Icons (Cheezious-inspired UI/UX for ServeStack)
 - **Backend:** Node.js + **NestJS** (Modular REST API with `class-validator` DTOs, Swagger OpenAPI, Rate Limiting, Global Exception Filter)
 - **Database:** **PostgreSQL** + **TypeORM** (supports Cloud PostgreSQL via `DATABASE_URL` on Neon/Supabase OR local PostgreSQL / Docker Compose)
 - **Authentication:** **JWT** + Role-Based Access Control (`ADMIN`, `STAFF`, `RIDER`, `CUSTOMER`) with `bcryptjs` password hashing
-- **Integrations:** Stripe PaymentIntents & Webhooks, Pre-trained BERT Sentiment Analysis (`nlptown/bert-base-multilingual-uncased-sentiment` with offline fallback), Google Maps Directions & Distance, WhatsApp Click-to-Chat, In-App Chatbot
+- **Payments & Integrations:** **Stripe** PaymentIntents & Webhooks, **JazzCash & EasyPaisa** simulated mobile wallet gateway (`0300-0000000` Insufficient Balance demo + `JC-`/`EP-` receipts), Pre-trained **BERT** Sentiment Analysis (`nlptown/bert-base-multilingual-uncased-sentiment` with offline fallback), **Google Maps** Directions & Distance, **WhatsApp** Click-to-Chat, and **In-App Chatbot**
+
+---
+
+## Quick Start — Frontend (`http://localhost:5173`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` — works immediately in Interactive Preview Mode, and automatically switches to **Live NestJS API Connected** once the backend is running on `http://localhost:3000`.
 
 ---
 

@@ -205,7 +205,7 @@
       ]
     },
     {
-      "name": "5. Stripe Payments",
+      "name": "5. Payments (Stripe, JazzCash & EasyPaisa)",
       "item": [
         {
           "name": "Create Stripe PaymentIntent",
@@ -217,12 +217,30 @@
           }
         },
         {
-          "name": "Confirm Payment",
+          "name": "Confirm Stripe Payment",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\"orderId\":3}" },
             "url": "{{baseUrl}}/payments/confirm"
+          }
+        },
+        {
+          "name": "Pay via JazzCash (Simulated Success)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"orderId\":3,\"provider\":\"JAZZCASH\",\"mobileNumber\":\"0301-1234567\",\"mpin\":\"1234\"}" },
+            "url": "{{baseUrl}}/payments/wallet/pay"
+          }
+        },
+        {
+          "name": "Pay via EasyPaisa (Insufficient Balance Error Demo)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"orderId\":3,\"provider\":\"EASYPAISA\",\"mobileNumber\":\"0300-0000000\",\"mpin\":\"1234\"}" },
+            "url": "{{baseUrl}}/payments/wallet/pay"
           }
         }
       ]

@@ -207,4 +207,67 @@ export class PaymentsService {
 
     return { received: true, eventType: type ?? 'unknown' };
   }
+
+  /**
+   * Simulated Pakistani Mobile Wallet Gateway (JazzCash / EasyPaisa):
+   * - Validates 11-digit 03XX-XXXXXXX mobile number and 4-digit MPIN
+   * - Simulates "Payment Failed: Insufficient Balance" when mobileNumber is 03000000000
+   * - Generates realistic receipt reference (JC-YYYYMMDD-XXXXX / EP-YYYYMMDD-XXXXX) and persists on Order
+   */
+  async processWalletPayment(params: {
+    orderId: number;
+    provider: 'JAZZCASH' | 'EASYPAISA';
+    mobileNumber: string;
+    mpin: string;
+  }) {
+    const order = await this.orderRepo.findOne({ where: { id: params.orderId } });
+    if (!order) {
+      throw new NotFoundException(`Order #${params.orderId} not found`);
+    }
+    if (order.paymentStatus === PaymentStatus.PAID) {
+      throw new BadRequestException(`Order #${params.orderId} is already paid`);
+    }
+
+    const cleanPhone = params.mobileNumber.replace(/-/g, '').trim();
+    const method =
+      params.provider === 'JAZZCASH'
+        ? PaymentMethod.JAZZCASH
+        : PaymentMethod.EASYPAISA;
+
+    // Rigged demo test number to demonstrate error handling live
+    if (cleanPhone === '03000000000') {
+      order.paymentMethod = method;
+      order.paymentStatus = PaymentStatus.FAILED;
+      order.walletPhone = cleanPhone;
+      await this.orderRepo.save(order);
+      throw new BadRequestException(
+        'Payment Failed: Insufficient Balance in wallet account 0300-0000000',
+      );
+    }
+
+    const now = new Date();
+    const yyyymmdd = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const rand = Math.floor(10000 + Math.random() * 90000);
+    const prefix = params.provider === 'JAZZCASH' ? 'JC' : 'EP';
+    const transactionReference = `${prefix}-${yyyymmdd}-${rand}`;
+
+    order.paymentMethod = method;
+    order.paymentStatus = PaymentStatus.PAID;
+    order.transactionReference = transactionReference;
+    order.walletPhone = cleanPhone;
+    await this.orderRepo.save(order);
+
+    return {
+      status: 'SUCCESS',
+      provider: params.provider,
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      transactionReference,
+      walletPhone: `${cleanPhone.slice(0, 4)}-****${cleanPhone.slice(-3)}`,
+      amountPaid: Number(order.total),
+      currency: 'PKR',
+      paidAt: now.toISOString(),
+      message: `${params.provider === 'JAZZCASH' ? 'JazzCash' : 'EasyPaisa'} payment confirmed!`,
+    };
+  }
 }

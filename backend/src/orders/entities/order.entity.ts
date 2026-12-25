@@ -96,6 +96,12 @@ export class Order {
   @Column({ name: 'stripe_payment_intent_id', length: 120, nullable: true })
   stripePaymentIntentId: string | null;
 
+  @Column({ name: 'transaction_reference', length: 120, nullable: true })
+  transactionReference: string | null;
+
+  @Column({ name: 'wallet_phone', length: 20, nullable: true })
+  walletPhone: string | null;
+
   @Column({ name: 'promotion_id', nullable: true })
   promotionId: number | null;
 
