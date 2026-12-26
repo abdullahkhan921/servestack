@@ -115,3 +115,19 @@ git push origin <your-branch>
 
 ## Jira Board Setup
 See `jira/JIRA_BOARD_PLAN.md` for the full team task breakdown across Sprints 1–5 and import `jira/servestack-jira-import.csv` directly in Jira (**Project Settings → External System Import → CSV**).
+
+---
+
+## Cloud Deployment (Free Tier: Neon + Render + Vercel)
+1. **Database (Neon):** PostgreSQL already hosted on Neon (`DATABASE_URL` with `DB_SSL=true`).
+2. **Backend (Render):** Import `abdullahkhan921/servestack` on [Render](https://render.com) using `render.yaml` (`rootDir: backend`, build `npm install && npm run build`, start `npm run start:prod`, health check `/api/health`) and set `DATABASE_URL` + `CORS_ORIGIN`.
+3. **Frontend (Vercel):** Import `abdullahkhan921/servestack` on [Vercel](https://vercel.com) with `Root Directory: frontend` (`frontend/vercel.json` handles SPA route rewrites for `/pos`, `/admin`, `/track`, `/rider`) and set `VITE_API_BASE_URL=https://<your-render-url>/api`.
+
+## Database Backup & Restore (`NFR-07`)
+```bash
+# Backup Neon PostgreSQL schema & data
+pg_dump "$DATABASE_URL" --format=custom --file=servestack-backup.dump
+
+# Restore to a PostgreSQL target
+pg_restore --clean --if-exists --no-owner --dbname="$DATABASE_URL" servestack-backup.dump
+```

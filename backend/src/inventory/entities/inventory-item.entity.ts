@@ -62,7 +62,7 @@ export class InventoryItem {
   @Column({ name: 'auto_reorder_enabled', default: true })
   autoReorderEnabled: boolean;
 
-  @Column({ name: 'preferred_supplier_id', nullable: true })
+  @Column({ name: 'preferred_supplier_id', type: 'int', nullable: true })
   preferredSupplierId: number | null;
 
   @ManyToOne(() => Supplier, { nullable: true, onDelete: 'SET NULL' })

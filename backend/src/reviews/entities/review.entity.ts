@@ -17,7 +17,7 @@ export class Review {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ name: 'user_id', nullable: true })
+  @Column({ name: 'user_id', type: 'int', nullable: true })
   userId: number | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
@@ -34,7 +34,7 @@ export class Review {
   @JoinColumn({ name: 'menu_item_id' })
   menuItem: MenuItem;
 
-  @Column({ name: 'order_id', nullable: true })
+  @Column({ name: 'order_id', type: 'int', nullable: true })
   orderId: number | null;
 
   @ManyToOne(() => Order, { nullable: true, onDelete: 'SET NULL' })

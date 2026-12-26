@@ -24,7 +24,7 @@ export class RiderProfile {
   @Column({ name: 'vehicle_type', length: 50, default: 'Motorcycle' })
   vehicleType: string;
 
-  @Column({ name: 'vehicle_number', length: 40, nullable: true })
+  @Column({ name: 'vehicle_number', type: 'varchar', length: 40, nullable: true })
   vehicleNumber: string | null;
 
   @Column({ name: 'is_available', default: true })

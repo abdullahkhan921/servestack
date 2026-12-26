@@ -15,7 +15,7 @@ export class Promotion {
   @Column({ length: 150 })
   title: string;
 
-  @Column({ length: 50, unique: true, nullable: true })
+  @Column({ type: 'varchar', length: 50, unique: true, nullable: true })
   code: string | null;
 
   @Column({ type: 'text', nullable: true })

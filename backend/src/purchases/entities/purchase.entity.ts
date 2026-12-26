@@ -25,7 +25,7 @@ export class Purchase {
   @JoinColumn({ name: 'supplier_id' })
   supplier: Supplier;
 
-  @Column({ name: 'created_by', nullable: true })
+  @Column({ name: 'created_by', type: 'int', nullable: true })
   createdById: number | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })

@@ -17,7 +17,7 @@ export class Supplier {
   @Column({ length: 40 })
   phone: string;
 
-  @Column({ length: 180, nullable: true })
+  @Column({ type: 'varchar', length: 180, nullable: true })
   email: string | null;
 
   @Column({ type: 'text', nullable: true })

@@ -158,13 +158,18 @@ async function seed() {
     );
   }
 
-  // 3. Seed Categories
+  // 3. Seed Categories (matching Cheezious-style ServeStack storefront)
   const categoryNames = [
-    { name: 'Burgers', description: 'Grilled beef and crispy chicken burgers' },
-    { name: 'Pizzas', description: 'Oven-baked cheesy pizzas' },
-    { name: 'Sides', description: 'Golden fries and crispy snacks' },
-    { name: 'Drinks', description: 'Chilled soft drinks and beverages' },
-    { name: 'Specials', description: 'ServeStack signature combos and specials' },
+    { name: 'New Arrival', description: 'Latest crispy launches from ServeStack' },
+    { name: 'Special Pizza', description: 'Signature Crown Crust, Stuff Crust & Malai Tikka' },
+    { name: 'Somewhat Local', description: 'Desi favorites — Tikka, Fajita, Tandoori & Hot n Spicy' },
+    { name: 'Cheezy Treats', description: 'Behari Kabab & Chicken Extreme overloaded with cheese' },
+    { name: 'Pizza Deals', description: 'Value combos with chilled drinks' },
+    { name: 'Burgerz', description: 'Crispy Bazinga, Bazooka & Reggy burgers' },
+    { name: 'Starters', description: 'Behari Rolls, Flaming Wings & Calzone Chunks' },
+    { name: 'Pastas', description: 'Crunchy Chicken & Fettuccine Alfredo pastas' },
+    { name: 'Side Orders', description: 'Golden Fries, Nuggets & Crispy Chicken' },
+    { name: 'Soft Drinks', description: 'Chilled soft drinks and beverages' },
   ];
   const catMap = new Map<string, Category>();
   for (const c of categoryNames) {
@@ -219,17 +224,27 @@ async function seed() {
     invMap.set(inv.name, row);
   }
 
-  // 6. Seed Menu Items (matching Figma mockups)
+  // 6. Seed Menu Items (Cheezious-style ServeStack menu with real images)
   const menuData = [
-    { name: 'Classic Burger', category: 'Burgers', price: 490, isFeatured: true, description: 'Juicy beef patty with fresh lettuce, tomato and special sauce.' },
-    { name: 'Cheese Burger', category: 'Burgers', price: 550, isFeatured: true, description: 'Juicy beef patty with melted cheese, fresh lettuce and tomato.' },
-    { name: 'Chicken Burger', category: 'Burgers', price: 470, isFeatured: true, description: 'Crispy chicken fillet with lettuce, mayonnaise and special sauce.' },
-    { name: 'Zinger Burger', category: 'Burgers', price: 590, isFeatured: true, description: 'Extra crispy spicy zinger fillet with cheese and signature sauce.' },
-    { name: 'French Fries', category: 'Sides', price: 250, isFeatured: false, description: 'Crispy golden fries, perfectly salted.' },
-    { name: 'Loaded Fries', category: 'Sides', price: 420, isFeatured: false, description: 'Golden fries topped with melted cheese, chicken chunks, and jalapenos.' },
-    { name: 'Chicken Strips', category: 'Sides', price: 350, isFeatured: false, description: 'Tender crispy fried chicken strips served with garlic dip.' },
-    { name: 'Coke (500ml)', category: 'Drinks', price: 180, isFeatured: false, description: 'Chilled Coca-Cola (500ml).' },
-    { name: 'Pizza (Medium)', category: 'Pizzas', price: 850, isFeatured: true, description: 'Fresh hand-tossed pizza topped with mozzarella cheese and grilled chicken.' },
+    { name: 'Chicken Strips', category: 'New Arrival', price: 390, isFeatured: true, imageUrl: 'https://assets.cheezious.com/products/1790584795130-Chicken%20Strips%20Thumbnail.png', description: '3 Crispy Chicken Strips served with your choice of signature dip sauce.' },
+    { name: 'Crown Crust', category: 'Special Pizza', price: 1480, isFeatured: true, imageUrl: 'https://assets.cheezious.com/products/1784808300617-Crown%20Crust%20Pan.jpg', description: 'Scrumptious Pizza with a yummy blend of Grilled Chicken, Olives, Onion, Capsicum and Crown Crust.' },
+    { name: 'Malai Tikka', category: 'Special Pizza', price: 1530, isFeatured: true, imageUrl: 'https://assets.cheezious.com/products/1784808345402-Malai%20Tikka%20Pan.jpg', description: 'A flavorful Pizza loaded with fresh BBQ Malai Tikka chunks and topped with a swirl of creamy sauce.' },
+    { name: 'Stuff Crust Pizza', category: 'Special Pizza', price: 1530, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1784808325206-Stuffed%20Crust%20%5BCheese%5D.jpg', description: 'Special Chicken, Green Olives, Mushrooms, with the Crust filled with Cheese or Kabab.' },
+    { name: 'Chicken Tikka', category: 'Somewhat Local', price: 660, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1784807115169-Chicken%20Tikka%20Pan.jpg', description: 'Topping of Chicken tikka chunks with savoury onion and mozzarella.' },
+    { name: 'Chicken Fajita', category: 'Somewhat Local', price: 660, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1784809113937-Chicken%20Fajita%20Pan.jpg', description: 'An authentic taste of fajita marinated Chicken, Onion and Bell Peppers.' },
+    { name: 'Hot n Spicy', category: 'Somewhat Local', price: 660, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1784807336850-Hot%20n%20Spicy%20(1).jpg', description: 'Hot and Spicy Chicken Onion with fiery Jalapeno and cheese.' },
+    { name: 'Behari Kabab', category: 'Cheezy Treats', price: 1480, isFeatured: true, imageUrl: 'https://assets.cheezious.com/products/1784805087329-Behari%20Kebab%20Pan.jpg', description: 'Enjoy Special Chicken Behari Kabab, Grilled Chicken with Onion, Jalapenos and Ginger.' },
+    { name: 'Chicken Extreme', category: 'Cheezy Treats', price: 1480, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1784805113081-Chicken%20Extreme%20Pan.jpg', description: 'Combination of 3 Flavors of Chicken with Onion, Bell Pepper, Green Olives, and Mushrooms.' },
+    { name: 'Large Pizza Deal', category: 'Pizza Deals', price: 1900, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1787053542950-Large%20Pizza%20Deal.jpg', description: 'Any Flavor from Somewhat Local or Sooper Category & 1 Liter Drink.' },
+    { name: 'Regular Pizza Deal', category: 'Pizza Deals', price: 1390, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1787053510070-Medium%20Pizza%20Deal.jpg', description: '1 Regular Pizza and 2 Regular Drinks.' },
+    { name: 'Bazinga Burger', category: 'Burgerz', price: 540, isFeatured: true, imageUrl: 'https://assets.cheezious.com/products/1785073097896-Bazinga%20Burger%20(1).jpg', description: 'Crispy fried to perfection boneless thigh with mayo and lettuce held in a cornmeal dusted bun.' },
+    { name: 'Bazooka', category: 'Burgerz', price: 600, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1787056596229-Bazinga%20Wrap.jpg', description: 'Tender, spicy chicken strips paired with mayo, pickles, jalapenos, and signature wrap sauce.' },
+    { name: 'Reggy Burger', category: 'Burgerz', price: 380, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1785073234670-Reggy%20Burger%20(1).jpg', description: 'Perfectly fried chicken patty with fresh lettuce and sauce in a cornmeal dusted bun.' },
+    { name: 'Behari Rolls', category: 'Starters', price: 660, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1785076443054-Behari_Rolls_optimized_500.jpg', description: '4 pcs Behari Rolls stuffed with the yummiest mix served with dip sauce.' },
+    { name: 'Flaming Wings', category: 'Starters', price: 620, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1785076374921-Flaming_Wings_optimized_500.jpg', description: 'Fresh oven baked wings tossed in hot Peri Peri Sauce and served with Dip Sauce.' },
+    { name: 'Crunchy Chicken Pasta', category: 'Pastas', price: 910, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1785074925097-Crunchy_Chicken_Pasta_optimized_500.jpg', description: 'Yummiest Macaroni Pasta in White Sauce topped with Crispy Chicken and Cheese.' },
+    { name: 'Fries', category: 'Side Orders', price: 210, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1785075336741-Fries_Large_optimized_500.jpg', description: 'Crispy golden salted French fries.' },
+    { name: 'Soft Drink', category: 'Soft Drinks', price: 95, isFeatured: false, imageUrl: 'https://assets.cheezious.com/products/1775118532012-Cold%20Drink.jpg', description: 'Ice-cold carbonated soft drink.' },
   ];
   const menuMap = new Map<string, MenuItem>();
   for (const m of menuData) {
@@ -240,6 +255,7 @@ async function seed() {
           name: m.name,
           categoryId: catMap.get(m.category)!.id,
           price: m.price,
+          imageUrl: m.imageUrl,
           description: m.description,
           isAvailable: true,
           isFeatured: m.isFeatured,
@@ -253,13 +269,13 @@ async function seed() {
   const existingRecipes = await ingredientRepo.count();
   if (existingRecipes === 0) {
     const recipes = [
-      { menu: 'Classic Burger', inv: 'Buns', qty: 1 },
-      { menu: 'Classic Burger', inv: 'Lettuce', qty: 0.05 },
-      { menu: 'Chicken Burger', inv: 'Chicken Breast', qty: 0.15 },
-      { menu: 'Chicken Burger', inv: 'Buns', qty: 1 },
-      { menu: 'Pizza (Medium)', inv: 'Mozzarella Cheese', qty: 0.2 },
-      { menu: 'French Fries', inv: 'French Fries (Frozen)', qty: 0.25 },
-      { menu: 'Coke (500ml)', inv: 'Coke (500ml)', qty: 1 },
+      { menu: 'Bazinga Burger', inv: 'Buns', qty: 1 },
+      { menu: 'Bazinga Burger', inv: 'Chicken Breast', qty: 0.15 },
+      { menu: 'Bazinga Burger', inv: 'Lettuce', qty: 0.05 },
+      { menu: 'Crown Crust', inv: 'Mozzarella Cheese', qty: 0.2 },
+      { menu: 'Behari Kabab', inv: 'Mozzarella Cheese', qty: 0.2 },
+      { menu: 'Fries', inv: 'French Fries (Frozen)', qty: 0.25 },
+      { menu: 'Soft Drink', inv: 'Coke (500ml)', qty: 1 },
     ];
     for (const r of recipes) {
       await ingredientRepo.save(
@@ -304,11 +320,11 @@ async function seed() {
 
   // 8. Seed Sample Orders, Purchases, Expenses & Reviews
   if ((await orderRepo.count()) === 0) {
-    const classicBurger = menuMap.get('Classic Burger')!;
-    const cheeseBurger = menuMap.get('Cheese Burger')!;
-    const fries = menuMap.get('French Fries')!;
-    const coke = menuMap.get('Coke (500ml)')!;
-    const pizza = menuMap.get('Pizza (Medium)')!;
+    const crownCrust = menuMap.get('Crown Crust')!;
+    const bazinga = menuMap.get('Bazinga Burger')!;
+    const behari = menuMap.get('Behari Kabab')!;
+    const fries = menuMap.get('Fries')!;
+    const drink = menuMap.get('Soft Drink')!;
 
     const seedOrders = [
       {
@@ -322,9 +338,9 @@ async function seed() {
         customerId: customer.id,
         customerName: customer.name,
         items: [
-          { item: classicBurger, qty: 2 },
+          { item: bazinga, qty: 2 },
           { item: fries, qty: 1 },
-          { item: coke, qty: 2 },
+          { item: drink, qty: 2 },
         ],
       },
       {
@@ -342,9 +358,9 @@ async function seed() {
         deliveryLat: 33.6401,
         deliveryLng: 73.0761,
         items: [
-          { item: pizza, qty: 1 },
-          { item: cheeseBurger, qty: 1 },
-          { item: coke, qty: 2 },
+          { item: crownCrust, qty: 1 },
+          { item: bazinga, qty: 1 },
+          { item: drink, qty: 2 },
         ],
       },
       {
@@ -361,7 +377,7 @@ async function seed() {
         deliveryLat: 33.6335,
         deliveryLng: 73.0682,
         items: [
-          { item: classicBurger, qty: 1 },
+          { item: behari, qty: 1 },
           { item: fries, qty: 2 },
         ],
       },
@@ -453,31 +469,31 @@ async function seed() {
       reviewRepo.create({
         userId: customer.id,
         reviewerName: customer.name,
-        menuItemId: menuMap.get('Classic Burger')!.id,
+        menuItemId: menuMap.get('Crown Crust')!.id,
         rating: 5,
-        comment: 'The Classic Burger was super juicy, fresh, and delivered hot!',
+        comment: 'Best Crown Crust pizza in Rawalpindi! Loaded with melted cheese and arrived piping hot.',
+        sentimentLabel: SentimentLabel.POSITIVE,
+        sentimentScore: 0.97,
+        sentimentModel: 'nlptown/bert-base-multilingual-uncased-sentiment',
+      }),
+      reviewRepo.create({
+        userId: customer.id,
+        reviewerName: 'Ayesha Khan',
+        menuItemId: menuMap.get('Bazinga Burger')!.id,
+        rating: 5,
+        comment: 'Bazinga Burger is super crispy, juicy, and fast delivery in Satellite Town!',
         sentimentLabel: SentimentLabel.POSITIVE,
         sentimentScore: 0.96,
         sentimentModel: 'nlptown/bert-base-multilingual-uncased-sentiment',
       }),
       reviewRepo.create({
         userId: customer.id,
-        reviewerName: 'Ayesha Khan',
-        menuItemId: menuMap.get('Pizza (Medium)')!.id,
+        reviewerName: 'Usman Tariq',
+        menuItemId: menuMap.get('Behari Kabab')!.id,
         rating: 5,
-        comment: 'Amazing cheese pull and delicious crispy crust. Best pizza in Satellite Town!',
+        comment: 'Smoky Behari Kabab pizza with amazing cheese pull and jalapenos.',
         sentimentLabel: SentimentLabel.POSITIVE,
         sentimentScore: 0.94,
-        sentimentModel: 'nlptown/bert-base-multilingual-uncased-sentiment',
-      }),
-      reviewRepo.create({
-        userId: customer.id,
-        reviewerName: 'Usman Tariq',
-        menuItemId: menuMap.get('French Fries')!.id,
-        rating: 4,
-        comment: 'Crispy golden fries and fast delivery.',
-        sentimentLabel: SentimentLabel.POSITIVE,
-        sentimentScore: 0.85,
         sentimentModel: 'nlptown/bert-base-multilingual-uncased-sentiment',
       }),
     ]);

@@ -28,24 +28,24 @@ export class Order {
   @Column({ name: 'order_number', length: 30, unique: true })
   orderNumber: string;
 
-  @Column({ name: 'created_by', nullable: true })
+  @Column({ name: 'created_by', type: 'int', nullable: true })
   createdById: number | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'created_by' })
   createdBy: User | null;
 
-  @Column({ name: 'customer_id', nullable: true })
+  @Column({ name: 'customer_id', type: 'int', nullable: true })
   customerId: number | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'customer_id' })
   customer: User | null;
 
-  @Column({ name: 'customer_name', length: 120, nullable: true })
+  @Column({ name: 'customer_name', type: 'varchar', length: 120, nullable: true })
   customerName: string | null;
 
-  @Column({ name: 'customer_phone', length: 30, nullable: true })
+  @Column({ name: 'customer_phone', type: 'varchar', length: 30, nullable: true })
   customerPhone: string | null;
 
   @Column({
@@ -93,16 +93,16 @@ export class Order {
   })
   paymentStatus: PaymentStatus;
 
-  @Column({ name: 'stripe_payment_intent_id', length: 120, nullable: true })
+  @Column({ name: 'stripe_payment_intent_id', type: 'varchar', length: 120, nullable: true })
   stripePaymentIntentId: string | null;
 
-  @Column({ name: 'transaction_reference', length: 120, nullable: true })
+  @Column({ name: 'transaction_reference', type: 'varchar', length: 120, nullable: true })
   transactionReference: string | null;
 
-  @Column({ name: 'wallet_phone', length: 20, nullable: true })
+  @Column({ name: 'wallet_phone', type: 'varchar', length: 20, nullable: true })
   walletPhone: string | null;
 
-  @Column({ name: 'promotion_id', nullable: true })
+  @Column({ name: 'promotion_id', type: 'int', nullable: true })
   promotionId: number | null;
 
   @ManyToOne(() => Promotion, { nullable: true, onDelete: 'SET NULL' })
@@ -118,7 +118,7 @@ export class Order {
   @Column({ name: 'delivery_lng', type: 'double precision', nullable: true })
   deliveryLng: number | null;
 
-  @Column({ name: 'rider_id', nullable: true })
+  @Column({ name: 'rider_id', type: 'int', nullable: true })
   riderId: number | null;
 
   @ManyToOne(() => RiderProfile, { nullable: true, onDelete: 'SET NULL' })

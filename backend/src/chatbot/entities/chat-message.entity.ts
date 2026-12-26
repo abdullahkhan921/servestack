@@ -13,16 +13,16 @@ export class ChatMessage {
   @Column({ name: 'session_id', length: 100 })
   sessionId: string;
 
-  @Column({ name: 'user_id', nullable: true })
+  @Column({ name: 'user_id', type: 'int', nullable: true })
   userId: number | null;
 
-  @Column({ length: 20 })
+  @Column({ type: 'varchar', length: 20 })
   sender: 'user' | 'bot';
 
   @Column({ type: 'text' })
   message: string;
 
-  @Column({ length: 60, nullable: true })
+  @Column({ type: 'varchar', length: 60, nullable: true })
   intent: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
