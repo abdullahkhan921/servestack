@@ -259,6 +259,75 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
+  const hydrateProtectedData = async (role?: UserRole) => {
+    const token = localStorage.getItem('servestack_token');
+    if (!token) return;
+    const isAdminOrStaff = role === 'ADMIN' || role === 'STAFF';
+    const isAdmin = role === 'ADMIN';
+    const [ordRes, invRes, supRes, purRes, expRes, ridRes, usrRes] = await Promise.all([
+      api.get('/orders').catch(() => null),
+      isAdminOrStaff ? api.get('/inventory').catch(() => null) : Promise.resolve(null),
+      isAdminOrStaff ? api.get('/suppliers').catch(() => null) : Promise.resolve(null),
+      isAdminOrStaff ? api.get('/purchases').catch(() => null) : Promise.resolve(null),
+      isAdminOrStaff ? api.get('/expenses').catch(() => null) : Promise.resolve(null),
+      api.get('/riders').catch(() => null),
+      isAdmin ? api.get('/users').catch(() => null) : Promise.resolve(null),
+    ]);
+    if (ordRes?.data?.length) {
+      setOrders(
+        ordRes.data.map((o: Order) => ({
+          ...o,
+          subtotal: Number(o.subtotal),
+          discount: Number(o.discount),
+          tax: Number(o.tax),
+          total: Number(o.total),
+          items: (o.items || []).map((l) => ({
+            ...l,
+            unitPrice: Number(l.unitPrice),
+            lineTotal: Number(l.lineTotal),
+          })),
+        })),
+      );
+    }
+    if (invRes?.data?.length) {
+      setInventory(
+        invRes.data.map((i: InventoryItem) => ({
+          ...i,
+          quantityOnHand: Number(i.quantityOnHand),
+          reorderLevel: Number(i.reorderLevel),
+          autoReorderQty: Number(i.autoReorderQty),
+          unitCost: Number(i.unitCost),
+          isLowStock: Number(i.quantityOnHand) < Number(i.reorderLevel),
+        })),
+      );
+    }
+    if (supRes?.data?.length) setSuppliers(supRes.data);
+    if (purRes?.data?.length) {
+      setPurchases(
+        purRes.data.map((p: Purchase) => ({
+          ...p,
+          totalCost: Number(p.totalCost),
+        })),
+      );
+    }
+    if (expRes?.data?.length) {
+      setExpenses(
+        expRes.data.map((e: Expense) => ({
+          ...e,
+          amount: Number(e.amount),
+        })),
+      );
+    }
+    if (ridRes?.data?.length) setRiders(ridRes.data);
+    if (usrRes?.data?.length) setUsers(usrRes.data);
+  };
+
+  useEffect(() => {
+    if (apiConnected && user) {
+      hydrateProtectedData(user.role);
+    }
+  }, [apiConnected, user?.id, user?.role]);
+
   const toggleFavorite = (id: number) => {
     setFavorites((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
@@ -550,10 +619,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addInventoryItem: AppContextValue['addInventoryItem'] = async (item) => {
-    if (apiConnected) await api.post('/inventory', item).catch(() => null);
+    const res = apiConnected ? await api.post('/inventory', item).catch(() => null) : null;
     const sup = suppliers.find((s) => s.id === item.preferredSupplierId) || suppliers[0];
     const created: InventoryItem = {
-      id: Date.now(),
+      id: res?.data?.id ?? Date.now(),
       name: item.name.trim(),
       category: item.category,
       quantityOnHand: item.quantityOnHand,
@@ -708,17 +777,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addExpense = async (exp: { category: string; amount: number; description: string }) => {
-    if (apiConnected) await api.post('/expenses', exp).catch(() => null);
-    setExpenses((prev) => [{ id: Date.now(), ...exp, expenseDate: new Date().toISOString() }, ...prev]);
+    const res = apiConnected ? await api.post('/expenses', exp).catch(() => null) : null;
+    setExpenses((prev) => [
+      { id: res?.data?.id ?? Date.now(), ...exp, expenseDate: res?.data?.expenseDate || new Date().toISOString() },
+      ...prev,
+    ]);
     showToast('Expense recorded!');
   };
 
   const addCategory = async (cat: { name: string; description?: string }) => {
-    if (apiConnected) await api.post('/categories', cat).catch(() => null);
+    const res = apiConnected ? await api.post('/categories', cat).catch(() => null) : null;
     setCategories((prev) => [
       ...prev,
       {
-        id: Date.now(),
+        id: res?.data?.id ?? Date.now(),
         name: cat.name.trim(),
         description: cat.description?.trim() || '',
         imageUrl: DEMO_CATEGORIES[0].imageUrl,
@@ -747,11 +819,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     price: number;
     imageUrl?: string;
   }) => {
-    if (apiConnected) await api.post('/menu-items', item).catch(() => null);
+    const res = apiConnected ? await api.post('/menu-items', item).catch(() => null) : null;
     const cat = categories.find((c) => c.id === item.categoryId);
     setMenuItems((prev) => [
       {
-        id: Date.now(),
+        id: res?.data?.id ?? Date.now(),
         ...item,
         category: cat,
         imageUrl:
@@ -789,10 +861,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addSupplier = async (sup: { name: string; phone: string; email?: string; address?: string }) => {
-    if (apiConnected) await api.post('/suppliers', sup).catch(() => null);
+    const res = apiConnected ? await api.post('/suppliers', sup).catch(() => null) : null;
     setSuppliers((prev) => [
       {
-        id: Date.now(),
+        id: res?.data?.id ?? Date.now(),
         name: sup.name.trim(),
         phone: sup.phone.trim(),
         email: sup.email?.trim() || null,
@@ -817,10 +889,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addPromotion: AppContextValue['addPromotion'] = async (promo) => {
-    if (apiConnected) await api.post('/promotions', promo).catch(() => null);
+    const res = apiConnected ? await api.post('/promotions', promo).catch(() => null) : null;
     setPromotions((prev) => [
       {
-        id: Date.now(),
+        id: res?.data?.id ?? Date.now(),
         ...promo,
         code: promo.code.trim().toUpperCase(),
         isActive: true,
@@ -843,10 +915,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addUserAccount: AppContextValue['addUserAccount'] = async (u) => {
-    if (apiConnected) await api.post('/users', u).catch(() => null);
+    const res = apiConnected ? await api.post('/users', u).catch(() => null) : null;
     setUsers((prev) => [
       {
-        id: Date.now(),
+        id: res?.data?.id ?? Date.now(),
         name: u.name.trim(),
         email: u.email.trim().toLowerCase(),
         role: u.role,
@@ -942,6 +1014,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem('servestack_user', JSON.stringify(res.data.user));
       setUser(res.data.user);
       setAuthModalOpen(false);
+      await hydrateProtectedData(res.data.user.role);
       showToast(`Welcome back, ${res.data.user.name}!`);
       return { ok: true, message: 'Signed in!' };
     } catch {
@@ -958,6 +1031,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const loginDemoRole = (role: 'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER') => {
+    const demoCreds: Record<'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER', { email: string; password: string }> = {
+      ADMIN: { email: 'admin@servestack.pk', password: 'Admin123!' },
+      STAFF: { email: 'staff@servestack.pk', password: 'Staff123!' },
+      RIDER: { email: 'rider@servestack.pk', password: 'Rider123!' },
+      CUSTOMER: { email: 'customer@servestack.pk', password: 'Customer123!' },
+    };
+    if (apiConnected) {
+      login(demoCreds[role].email, demoCreds[role].password);
+      return;
+    }
     const matched = users.find((u) => u.role === role) || INITIAL_USERS[0];
     localStorage.setItem('servestack_user', JSON.stringify(matched));
     setUser(matched);

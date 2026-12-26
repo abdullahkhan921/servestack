@@ -1,133 +1,104 @@
-# ServeStack — Full-Stack Fast-Food Ordering, POS & Inventory Management System
+# ServeStack — Complete Full-Stack Fast-Food Ordering, POS & Inventory Management System
 
-**Course:** Full Stack Web Development Lab (CS-301L) — Air University Islamabad Campus (Fall 2026)  
+**Course:** CS-301L Full Stack Web Development Lab — Air University Islamabad Campus (Fall 2026)  
 **Instructor:** Sir. Hafiz Obaidullah Khan  
-**Jira Board:** https://students-team-fs5bg5hy.atlassian.net/jira/software/projects/SS/boards/3  
-**Group Members:**
-- **Hammad Mehmood** (`241795`) — Team Lead, Auth/RBAC, Orders & POS, Restaurant Panel, Admin Reports & Analytics
-- **Muhammad Abdullah Khan** (`241921`) — Menu & Categories, Inventory & Auto-Reorder, Suppliers, Purchases, Expenses, Promotions, Database Schema
-- **Muhammad Zunoorain Haider** (`241918`) — Rider Module & Live Tracking, Stripe Payments, Pre-trained BERT Reviews & Personalized Recommendations, In-App Chatbot, Google Maps
+**Submission:** **Deliverable 4 — Final Complete Working Application**  
+
+### Live Production Links
+| Resource | Live Link |
+| :--- | :--- |
+| **Live Web Application (Vercel)** | https://servestack-psi.vercel.app/ |
+| **Live REST API (Render)** | https://servestack-api-l8ok.onrender.com/api/health |
+| **Interactive Swagger OpenAPI Docs** | https://servestack-api-l8ok.onrender.com/api/docs |
+| **GitHub Repository** | https://github.com/abdullahkhan921/servestack |
+| **Jira Kanban Board (`29 / 29 Done`)** | https://students-team-fs5bg5hy.atlassian.net/jira/software/projects/SS/boards/3 |
+
+### Group Members
+- **Hammad Mehmood** (`241795`) — Team Lead, Auth/RBAC, Orders & POS Register, Restaurant Accept/Reject Panel, Admin Sales Reports & Analytics Graphs
+- **Muhammad Abdullah Khan** (`241921`) — Menu & Categories CRUD, Inventory & Auto-Reorder (`Qty < 5`), Suppliers, Purchases, Expenses, Promotions, Neon PostgreSQL Schema & Seeding
+- **Muhammad Zunoorain Haider** (`241918`) — Rider Portal & Live GPS Tracking, Stripe + JazzCash/EasyPaisa Payments, Pre-trained BERT Reviews & Personalized Recommendations, In-App Chatbot, Google Maps
 
 ---
 
-## Project Deliverables & Progress Sequence
+## Project Deliverables Sequence (All Completed)
 
-> **Current Milestone:** **Deliverable 3 (Backend, Jira, GitHub)** & **Deliverable 4 (Cheezious-style React Frontend, Overhauled POS & JazzCash/EasyPaisa/Stripe Checkout)** are built and verified. Next: Live Neon/Supabase PostgreSQL connection (`SS-22`), Sprint 5 E2E QA (`SS-28`), and Cloud Deployment (`SS-29`).
+| Deliverable | Scope | Repository Path | Status |
+| :--- | :--- | :--- | :---: |
+| **Deliverable 1** | Project Proposal & Figma Mockups | `docs/deliverable-1/` | ✅ Completed |
+| **Deliverable 2** | Software Requirements & Design Document (SRS, UML, ERD, Architecture) | `docs/deliverable-2/` | ✅ Completed |
+| **Deliverable 3** | Complete NestJS + PostgreSQL Backend, Jira Board, GitHub Repo & Postman Collection | `backend/`, `jira/`, `postman/` | ✅ Completed |
+| **Deliverable 4 (Final)** | Complete Working Full-Stack App (React Frontend + NestJS API + Neon PostgreSQL + AI/External APIs + Cloud Deployment) | `frontend/`, `backend/`, `render.yaml` | ✅ **Completed & Live** |
 
-| Deliverable | Scope | Repository Location | Status |
+---
+
+## Complete Feature & Scope Traceability (Proposal + SRS + Instructor Feedback)
+
+| Requirement / Instructor Feedback | Implemented Capabilities | Frontend Page | Backend API |
 | :--- | :--- | :--- | :--- |
-| **Deliverable 1** | Project Proposal & Figma Mockups | `docs/deliverable-1/` *(PDF upload pending)* | Completed |
-| **Deliverable 2** | Project Requirement & Design Document (UML, ERD, Architecture) | `docs/deliverable-2/` *(PDF upload pending)* | Completed |
-| **Deliverable 3** | Complete Backend (`NestJS + PostgreSQL + TypeORM`), Jira Board, GitHub Repo & Postman Collection | `backend/`, `jira/`, `postman/` | **Completed** |
-| **Deliverable 4** | React + Bootstrap Cheezious-style Frontend (Storefront, POS + JazzCash/EasyPaisa/Stripe, Kitchen, Admin CRUD & Graphs, Rider Portal) | `frontend/` | **Completed (Ready for Live DB Sync)** |
-| **Deliverable 5** | Live Cloud PostgreSQL Connection, End-to-End QA Testing, Security Audit & Deployment | `backend/`, `frontend/`, `postman/` | Remaining |
+| **Customer Ordering & Storefront (`FR-01`–`FR-03`)** | Cheezious-inspired storefront, Delivery & 2-column Pick-Up branch selector, category browsing, search, item customization, cart drawer, promo codes, WhatsApp click-to-chat | `/` (`HomePage`) | `/api/categories`, `/api/menu-items`, `/api/promotions`, `/api/orders` |
+| **Order Tracking, Accept/Reject, Rider & Re-order** | Live order tracking timeline, Restaurant Side Panel (`Accept` / `Reject` with reason), validated status workflow, Rider Portal (`ASSIGNED` → `PICKED_UP` → `OUT_FOR_DELIVERY` → `DELIVERED`) + live GPS updates, one-click Re-order | `/track`, `/pos`, `/rider` | `/api/orders/:id/accept`, `/reject`, `/status`, `/assign-rider`, `/delivery-status`, `/reorder`, `/api/riders` |
+| **Point-of-Sale (POS) & Payments (`FR-04`–`FR-05`)** | Modern POS register (Dine-In / Takeaway / Delivery, discount, 16% GST toggle, Cash Change Calculator, Printable Thermal Receipt), **Stripe** PaymentIntents & Webhooks, **JazzCash** & **EasyPaisa** simulated mobile wallet gateway (`03XX-XXXXXXX` + 4-digit MPIN, 2.4s confirmation spinner, `JC-`/`EP-` receipts, `0300-0000000` Insufficient Balance demo, official brand emblems) | `/pos`, Cart Drawer | `/api/payments/create-intent`, `/confirm`, `/refund`, `/webhook`, `/api/payments/wallet/pay` |
+| **Inventory Tracking & Auto-Reorder (`Qty < 5`) (`FR-08`)** | Full inventory CRUD, stock adjustment (`+/-`), automatic low-stock alert & auto-generated supplier Purchase Order whenever `quantityOnHand < 5`, one-click auto-reorder sweep & receiving stock | `/admin` (Inventory tab) | `/api/inventory`, `/low-stock`, `/:id/adjust`, `/auto-reorder/run`, `/api/purchases/:id/receive` |
+| **Pre-trained BERT Reviews & Personalized Recommendations** | 1–5 star customer reviews analyzed by pre-trained **BERT** (`nlptown/bert-base-multilingual-uncased-sentiment` via Hugging Face API with deterministic local fallback) feeding **hybrid personalized recommendations** (order history + category affinity + BERT sentiment ranking) | `/` (Item Detail & Recommended For You), `/admin` | `/api/reviews`, `/api/reviews/item/:id/summary`, `/api/recommendations` |
+| **In-App Chatbot & Google Maps + Customer Location** | Floating ServeStack In-App Chatbot (menu/price search, order tracking, active deals, personalized suggestions, location & hours) + Google Maps directions, embed map, restaurant & customer GPS coordinates, Haversine distance & ETA | Floating Widget & Footer Map on `/` | `/api/chatbot/message`, `/api/chatbot/history`, `/api/maps/location` |
+| **Admin CRUD Operations (`FR-06`–`FR-13`)** | Full CRUD for **Categories** (dependency-protected delete), **Menu Items** (historical order unit-price snapshots preserved), **Inventory**, **Suppliers**, **Purchases** (transactional stock increment), **Expenses** (void-protected), **Promotions**, and **Users / RBAC** (`ADMIN`, `STAFF`, `RIDER`, `CUSTOMER`) | `/admin` | `/api/categories`, `/menu-items`, `/inventory`, `/suppliers`, `/purchases`, `/expenses`, `/promotions`, `/users` |
+| **Admin Reports & Sales Graphs (`FR-14`–`FR-15`)** | Date-range (`From`/`To`) Sales, Expenses & Net Profit summary, **Weekly / Monthly / Yearly** interactive revenue & order graphs (Recharts), and **Most-Selling & Worst-Selling Products** rankings | `/admin` (Analytics & Reports tab) | `/api/reports/summary`, `/sales-series`, `/product-performance` |
 
 ---
 
-## Architecture & Tech Stack
-- **Frontend:** React 18 + Vite + TypeScript + Bootstrap 5 + Recharts + Lucide Icons (Cheezious-inspired UI/UX for ServeStack)
-- **Backend:** Node.js + **NestJS** (Modular REST API with `class-validator` DTOs, Swagger OpenAPI, Rate Limiting, Global Exception Filter)
-- **Database:** **PostgreSQL** + **TypeORM** (supports Cloud PostgreSQL via `DATABASE_URL` on Neon/Supabase OR local PostgreSQL / Docker Compose)
-- **Authentication:** **JWT** + Role-Based Access Control (`ADMIN`, `STAFF`, `RIDER`, `CUSTOMER`) with `bcryptjs` password hashing
-- **Payments & Integrations:** **Stripe** PaymentIntents & Webhooks, **JazzCash & EasyPaisa** simulated mobile wallet gateway (`0300-0000000` Insufficient Balance demo + `JC-`/`EP-` receipts), Pre-trained **BERT** Sentiment Analysis (`nlptown/bert-base-multilingual-uncased-sentiment` with offline fallback), **Google Maps** Directions & Distance, **WhatsApp** Click-to-Chat, and **In-App Chatbot**
+## Tech Stack & Architecture
+- **Frontend (`frontend/`):** React 18, TypeScript, Vite 6, Bootstrap 5, Recharts, Lucide Icons, Axios, Vercel Speed Insights
+- **Backend (`backend/`):** Node.js, NestJS 10, TypeORM, PostgreSQL (`pg`), Passport JWT + RBAC Guards, `bcryptjs`, `class-validator`, `@nestjs/swagger`, `@nestjs/throttler`
+- **Database:** Cloud PostgreSQL on **Neon** (also works with local PostgreSQL or Docker Compose)
+- **External APIs & AI:** Stripe API, JazzCash & EasyPaisa simulated wallet API, Hugging Face Pre-trained BERT Sentiment Model, Google Maps Directions/Distance API, WhatsApp Click-to-Chat
 
 ---
 
-## Quick Start — Frontend (`http://localhost:5173`)
+## Local Setup & Run Instructions
+
+### 1. Backend (`http://localhost:3000/api`)
+```bash
+cd backend
+cp .env.example .env      # On Windows: copy .env.example .env
+# Edit backend/.env with your PostgreSQL DATABASE_URL (or DB_HOST/DB_USER/DB_PASSWORD/DB_NAME) and JWT_SECRET
+npm install
+npm run seed              # Creates all 15 relational tables and seeds sample data
+npm run start:dev         # Runs API at http://localhost:3000/api and Swagger at http://localhost:3000/api/docs
+```
+
+### 2. Frontend (`http://localhost:5173`)
 ```bash
 cd frontend
+cp .env.example .env      # On Windows: copy .env.example .env
+# Optional: set VITE_API_BASE_URL=http://localhost:3000/api (or live Render URL)
 npm install
-npm run dev
+npm run dev               # Runs storefront, POS, Admin, Track, and Rider portal at http://localhost:5173
 ```
-Open `http://localhost:5173` — works immediately in Interactive Preview Mode, and automatically switches to **Live NestJS API Connected** once the backend is running on `http://localhost:3000`.
 
----
-
-## Quick Start (Connect Cloud PostgreSQL — Neon or Supabase)
-
-1. **Create a free PostgreSQL database** on [Neon](https://neon.tech) or [Supabase](https://supabase.com) and copy your connection string (`postgresql://USER:PASSWORD@HOST:5432/DB?sslmode=require`).
-2. **Configure environment variables:**
-   ```bash
-   cd backend
-   copy .env.example .env
-   ```
-   Paste your `DATABASE_URL` into `backend/.env` and set a strong `JWT_SECRET`.
-3. **Install dependencies & seed sample data:**
-   ```bash
-   npm install
-   npm run seed
-   ```
-4. **Run the API server:**
-   ```bash
-   npm run start:dev
-   ```
-5. **Explore Interactive API Docs & Health Check:**
-   - Swagger UI: `http://localhost:3000/api/docs`
-   - Health / DB status: `http://localhost:3000/api/health`
-   - Postman Collection: `postman/ServeStack.postman_collection.json`
-
-### Demo Accounts (created by `npm run seed`)
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| Admin | `admin@servestack.pk` | `Admin123!` |
-| Staff | `staff@servestack.pk` | `Staff123!` |
-| Rider | `rider@servestack.pk` | `Rider123!` |
-| Customer | `customer@servestack.pk` | `Customer123!` |
-
----
-
-## Implemented Modules & Endpoints
-
-| Module | Base Route | Key Capabilities |
-| :--- | :--- | :--- |
-| **Auth** | `/api/auth` | Register, Login (JWT), Current Profile (`/me`) |
-| **Users** | `/api/users` | Admin CRUD, RBAC role assignment, safe deactivation |
-| **Categories & Menu** | `/api/categories`, `/api/menu-items` | Full CRUD, search/filter, recipe-to-ingredient links |
-| **Orders & POS** | `/api/orders`, `/api/order-items` | Server-side price lookup, unit-price snapshots, transactional creation, Accept/Reject panel, validated status transitions, Rider dispatch, Live Tracking, Re-order, WhatsApp handoff |
-| **Rider Module** | `/api/riders` | Rider profiles, availability toggle, live GPS location updates, delivery status sync |
-| **Inventory & Auto-Reorder** | `/api/inventory` | CRUD, stock adjustments, low-stock alerts (`qty < 5`), automatic purchase order generation |
-| **Suppliers & Purchases** | `/api/suppliers`, `/api/purchases` | Searchable suppliers, transactional stock-updating purchases, receiving auto-reorders |
-| **Expenses & Promotions** | `/api/expenses`, `/api/promotions` | Validated expenses (void instead of delete), percentage/fixed promo codes with date checks |
-| **Stripe Payments** | `/api/payments` | Create PaymentIntent, Confirm, Refund, Webhook handler (auto-simulates if no Stripe key) |
-| **Reviews (Pre-trained BERT)** | `/api/reviews` | 1–5 star ratings, Hugging Face BERT sentiment classification + local fallback, item summaries |
-| **Recommendations** | `/api/recommendations` | Hybrid order-history co-occurrence + category affinity + BERT sentiment ranking |
-| **In-App Chatbot** | `/api/chatbot` | Menu & price search, order tracking, deals, personalized suggestions, location, persistent history |
-| **Google Maps** | `/api/maps/location` | Restaurant + customer coordinates, directions URL, embed URL, Haversine distance & ETA |
-| **Admin Reports & Graphs** | `/api/reports` | Date-range sales/expenses/net profit, Weekly/Monthly/Yearly graph series, most-selling & worst-selling products |
-
----
-
-## Daily GitHub Workflow (All 3 Group Members)
-
-Each member works on their own feature branch and pushes daily commits:
-- `hammad/orders-auth-reports` — Hammad Mehmood
-- `abdullah/menu-inventory-db` — Muhammad Abdullah Khan
-- `zunoorain/riders-stripe-ai-chatbot` — Muhammad Zunoorain Haider
-
+### 3. Run Automated Backend Unit Tests
 ```bash
-git checkout -b <your-branch>
-git add .
-git commit -m "feat(<module>): <short description>"
-git push origin <your-branch>
+cd backend
+npm test
 ```
 
 ---
 
-## Jira Board Setup
-See `jira/JIRA_BOARD_PLAN.md` for the full team task breakdown across Sprints 1–5 and import `jira/servestack-jira-import.csv` directly in Jira (**Project Settings → External System Import → CSV**).
+## Demo Credentials & Testing Guide
+
+| Role | Email | Password | Access |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@servestack.pk` | `Admin123!` | Full Admin CRUD, Inventory Auto-Reorder, Users/RBAC, Sales Graphs & Reports |
+| **Staff** | `staff@servestack.pk` | `Staff123!` | POS Register, Kitchen Panel (Accept/Reject/Status), Rider Dispatch |
+| **Rider** | `rider@servestack.pk` | `Rider123!` | Rider Portal, Assigned Deliveries, Live GPS & Delivery Status Updates |
+| **Customer** | `customer@servestack.pk` | `Customer123!` | Storefront Ordering, Order Tracking, Re-order, BERT Reviews |
+
+### Payment Gateway Testing (POS `/pos` & Cart Checkout)
+- **JazzCash / EasyPaisa Success:** Enter any 11-digit Pakistani mobile number starting with `03` (e.g., `0301-1234567`) and any 4-digit MPIN (e.g., `1234`) → 2.4s confirmation spinner → generates `JC-...` / `EP-...` receipt & printable thermal receipt.
+- **JazzCash / EasyPaisa Failure Demo:** Enter `0300-0000000` with any 4-digit MPIN → triggers **"Payment Failed: Insufficient Balance"** error handling alert.
+- **Stripe:** Creates & confirms Stripe PaymentIntent (automatically runs in realistic sandbox simulation mode when no live `STRIPE_SECRET_KEY` is supplied).
 
 ---
 
-## Cloud Deployment (Free Tier: Neon + Render + Vercel)
-1. **Database (Neon):** PostgreSQL already hosted on Neon (`DATABASE_URL` with `DB_SSL=true`).
-2. **Backend (Render):** Import `abdullahkhan921/servestack` on [Render](https://render.com) using `render.yaml` (`rootDir: backend`, build `npm install && npm run build`, start `npm run start:prod`, health check `/api/health`) and set `DATABASE_URL` + `CORS_ORIGIN`.
-3. **Frontend (Vercel):** Import `abdullahkhan921/servestack` on [Vercel](https://vercel.com) with `Root Directory: frontend` (`frontend/vercel.json` handles SPA route rewrites for `/pos`, `/admin`, `/track`, `/rider`) and set `VITE_API_BASE_URL=https://<your-render-url>/api`.
-
-## Database Backup & Restore (`NFR-07`)
-```bash
-# Backup Neon PostgreSQL schema & data
-pg_dump "$DATABASE_URL" --format=custom --file=servestack-backup.dump
-
-# Restore to a PostgreSQL target
-pg_restore --clean --if-exists --no-owner --dbname="$DATABASE_URL" servestack-backup.dump
-```
+## Postman Collection & Jira Export
+- **Postman Collection:** `postman/ServeStack.postman_collection.json` (complete end-to-end endpoint suite)
+- **Jira Plan & Import CSV:** `jira/JIRA_BOARD_PLAN.md` & `jira/servestack-jira-cloud-import.csv`
