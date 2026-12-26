@@ -206,9 +206,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const dismissToast = () => setToast(null);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
+      const checkHealth = async () => {
+        try {
+          return await api.get('/health', { timeout: 35000 });
+        } catch {
+          await new Promise((r) => setTimeout(r, 2500));
+          return await api.get('/health', { timeout: 35000 });
+        }
+      };
       try {
-        const res = await api.get('/health');
+        const res = await checkHealth();
+        if (cancelled) return;
         if (res.data?.status === 'ok') {
           setApiConnected(true);
           const [catRes, menuRes, promoRes, revRes] = await Promise.all([
@@ -217,6 +227,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             api.get('/promotions').catch(() => null),
             api.get('/reviews').catch(() => null),
           ]);
+          if (cancelled) return;
           if (catRes?.data?.length) {
             setCategories(
               catRes.data.map((c: Category, idx: number) => ({
@@ -240,9 +251,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (revRes?.data?.length) setReviews(revRes.data);
         }
       } catch {
-        setApiConnected(false);
+        if (!cancelled) setApiConnected(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const toggleFavorite = (id: number) => {
