@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AlertCircle, X } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { CartDrawer } from './components/CartDrawer';
@@ -75,6 +76,7 @@ export const App: React.FC = () => (
   <BrowserRouter>
     <AppProvider>
       <AppShell />
+      <SpeedInsights />
     </AppProvider>
   </BrowserRouter>
 );
