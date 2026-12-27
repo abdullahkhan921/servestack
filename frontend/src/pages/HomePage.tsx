@@ -197,7 +197,7 @@ export const HomePage: React.FC<HomePageProps> = ({ searchQuery }) => {
             style={{ background: '#fffbeb', border: '1.5px solid #fde047' }}
           >
             <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-              <div className="d-flex align-items-center gap-2">
+              <div className="d-flex flex-wrap align-items-center gap-2">
                 <Sparkles size={20} style={{ color: '#f15b25' }} />
                 <h4 className="fw-bold mb-0">Recommended For You</h4>
                 <span className="badge bg-dark text-warning rounded-pill">
@@ -210,7 +210,7 @@ export const HomePage: React.FC<HomePageProps> = ({ searchQuery }) => {
             </div>
             <div className="row g-3">
               {recommended.map((item) => (
-                <div className="col-6 col-md-3" key={item.id}>
+                <div className="col-6 col-lg-3" key={item.id}>
                   <div className="cz-product-card">
                     <div
                       className="cz-product-img-box"
@@ -230,9 +230,9 @@ export const HomePage: React.FC<HomePageProps> = ({ searchQuery }) => {
                         {item.sentimentPercent || 95}% Positive
                       </span>
                     </div>
-                    <div className="p-3 d-flex flex-column flex-grow-1">
+                    <div className="p-2 p-sm-3 d-flex flex-column flex-grow-1">
                       <h6 className="fw-bold mb-1 text-truncate">{item.name}</h6>
-                      <div className="d-flex align-items-center gap-2 mb-2">
+                      <div className="d-flex flex-wrap align-items-center gap-1 gap-sm-2 mb-2">
                         <span className="cz-price-text">Rs. {item.price.toLocaleString()}</span>
                         {item.tag && <span className="cz-starting-pill">{item.tag}</span>}
                       </div>

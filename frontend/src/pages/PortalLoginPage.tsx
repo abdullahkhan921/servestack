@@ -139,7 +139,7 @@ export const PortalLoginPage: React.FC = () => {
     >
       <div className="w-100" style={{ maxWidth: 560 }}>
         {/* Brand Top Bar */}
-        <div className="d-flex justify-content-between align-items-center mb-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <Link to="/" className="text-decoration-none d-inline-flex align-items-center gap-2 text-white fw-bold fs-5">
             <span
               className="d-inline-flex align-items-center justify-content-center rounded-3"
@@ -156,7 +156,12 @@ export const PortalLoginPage: React.FC = () => {
               color: apiConnected ? '#4ade80' : '#fb923c',
             }}
           >
-            {apiConnected ? '● Live NestJS + PostgreSQL Auth' : '● Preview Auth Mode'}
+            <span className="d-none d-sm-inline">
+              {apiConnected ? '● Live NestJS + PostgreSQL Auth' : '● Preview Auth Mode'}
+            </span>
+            <span className="d-sm-none">
+              {apiConnected ? '● Live Auth' : '● Preview'}
+            </span>
           </span>
         </div>
 
@@ -185,7 +190,9 @@ export const PortalLoginPage: React.FC = () => {
                 }`}
               >
                 <ShieldCheck size={18} color={portal === 'manager' ? '#111827' : '#64748b'} />
-                <span>Manager / Staff</span>
+                <span className="text-nowrap">
+                  Manager<span className="d-none d-sm-inline"> / Staff</span>
+                </span>
               </button>
             </div>
             <div className="col-4">

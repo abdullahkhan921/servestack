@@ -370,9 +370,11 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="row g-4">
           <div className="col-lg-7">
             <div className="cz-kpi-card mb-3">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="fw-bold mb-0">Ingredient Stock (Auto-Reorder when Qty &lt; 5)</h5>
-                <button className="btn btn-sm cz-btn-orange" onClick={() => runAutoReorderSweep()}>
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 className="fw-bold mb-0">
+                  Ingredient Stock (Auto-Reorder when <span className="text-nowrap">Qty &lt; 5</span>)
+                </h5>
+                <button className="btn btn-sm cz-btn-orange text-nowrap" onClick={() => runAutoReorderSweep()}>
                   <RefreshCw size={14} className="me-1" /> Run Auto-Reorder Sweep
                 </button>
               </div>
@@ -407,19 +409,21 @@ export const AdminDashboardPage: React.FC = () => {
                               <span className="badge bg-success">In Stock</span>
                             )}
                           </td>
-                          <td className="text-end">
-                            <button
-                              className="btn btn-sm btn-outline-danger me-1 py-0 px-2"
-                              onClick={() => adjustStock(inv.id, -1)}
-                            >
-                              -1
-                            </button>
-                            <button
-                              className="btn btn-sm cz-btn-yellow py-0 px-2"
-                              onClick={() => adjustStock(inv.id, 5)}
-                            >
-                              +5
-                            </button>
+                          <td className="text-end text-nowrap">
+                            <div className="d-inline-flex gap-1">
+                              <button
+                                className="btn btn-sm btn-outline-danger py-0 px-2"
+                                onClick={() => adjustStock(inv.id, -1)}
+                              >
+                                -1
+                              </button>
+                              <button
+                                className="btn btn-sm cz-btn-yellow py-0 px-2"
+                                onClick={() => adjustStock(inv.id, 5)}
+                              >
+                                +5
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );

@@ -177,13 +177,13 @@ export const PosKitchenPage: React.FC = () => {
             Supports Cash Register, Card/Stripe, <strong>JazzCash</strong> &amp; <strong>Easypaisa</strong> Wallet Checkout, Live Kitchen Board &amp; Rider Dispatch
           </div>
         </div>
-        <div className="btn-group">
+        <div className="d-flex flex-wrap gap-2">
           <button
             type="button"
             className={`btn btn-sm fw-bold px-3 ${tab === 'pos' ? 'cz-btn-yellow' : 'btn-outline-dark'}`}
             onClick={() => setTab('pos')}
           >
-            <Receipt size={15} className="me-1" /> POS Register ({pendingOrders.length} Incoming)
+            <Receipt size={15} className="me-1" /> POS Register ({pendingOrders.length})
           </button>
           <button
             type="button"
@@ -449,7 +449,7 @@ export const PosKitchenPage: React.FC = () => {
               >
                 {posItems.length === 0 ? (
                   <div className="text-center text-muted small py-4 bg-light rounded-3 border">
-                    Tap menu items on the left to build a POS ticket.
+                    Tap menu items to build a POS ticket.
                   </div>
                 ) : (
                   posItems.map((p) => (
