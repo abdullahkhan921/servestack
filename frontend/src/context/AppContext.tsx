@@ -287,13 +287,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!token) return;
     const isAdminOrStaff = role === 'ADMIN' || role === 'STAFF';
     const isAdmin = role === 'ADMIN';
+    const isRider = role === 'RIDER';
+    const ordersEndpoint = isAdminOrStaff
+      ? '/orders'
+      : isRider
+      ? '/orders/rider-deliveries'
+      : '/orders/my-orders';
     const [ordRes, invRes, supRes, purRes, expRes, ridRes, usrRes] = await Promise.all([
-      api.get('/orders').catch(() => null),
+      api.get(ordersEndpoint).catch(() => null),
       isAdminOrStaff ? api.get('/inventory').catch(() => null) : Promise.resolve(null),
       isAdminOrStaff ? api.get('/suppliers').catch(() => null) : Promise.resolve(null),
       isAdminOrStaff ? api.get('/purchases').catch(() => null) : Promise.resolve(null),
       isAdminOrStaff ? api.get('/expenses').catch(() => null) : Promise.resolve(null),
-      api.get('/riders').catch(() => null),
+      isAdminOrStaff
+        ? api.get('/riders').catch(() => null)
+        : isRider
+        ? api.get('/riders/me').then((r) => ({ data: r.data ? [r.data] : [] })).catch(() => null)
+        : Promise.resolve(null),
       isAdmin ? api.get('/users').catch(() => null) : Promise.resolve(null),
     ]);
     if (ordRes?.data?.length) {
