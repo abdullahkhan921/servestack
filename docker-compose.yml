@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: servestack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-servestack}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-servestack123}
+      POSTGRES_DB: ${DB_NAME:-servestack}
+    ports:
+      - "5432:5432"
+    volumes:
+      - servestack_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-servestack} -d ${DB_NAME:-servestack}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: servestack-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-servestack}
+      DB_PASSWORD: ${DB_PASSWORD:-servestack123}
+      DB_NAME: ${DB_NAME:-servestack}
+      DB_SSL: "false"
+      DB_SYNCHRONIZE: "true"
+      RUN_SEED: "true"
+      JWT_SECRET: ${JWT_SECRET:-servestack-docker-super-secret-jwt-2026}
+      CORS_ORIGIN: "*"
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: servestack-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      PORT: 80
+      BACKEND_UPSTREAM: http://backend:3000
+    ports:
+      - "8080:80"
+
+volumes:
+  servestack_pgdata:

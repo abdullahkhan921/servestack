@@ -6,9 +6,10 @@ const rawBaseUrl = (
   .trim()
   .replace(/\/+$/, '');
 
-export const API_BASE_URL = rawBaseUrl.endsWith('/api')
-  ? rawBaseUrl
-  : `${rawBaseUrl}/api`;
+export const API_BASE_URL =
+  rawBaseUrl === '/api' || rawBaseUrl.endsWith('/api')
+    ? rawBaseUrl
+    : `${rawBaseUrl}/api`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

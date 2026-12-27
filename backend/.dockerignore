@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+.neon
+coverage
+*.log
+.git

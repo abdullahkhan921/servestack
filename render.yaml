@@ -1,11 +1,10 @@
 services:
   - type: web
     name: servestack-api
-    runtime: node
+    runtime: docker
     rootDir: backend
+    dockerfilePath: ./Dockerfile
     plan: free
-    buildCommand: npm install --include=dev && npm run build
-    startCommand: npm run start:prod
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -14,9 +13,21 @@ services:
         value: "true"
       - key: DB_SYNCHRONIZE
         value: "true"
+      - key: RUN_SEED
+        value: "false"
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
         sync: false
+
+  - type: web
+    name: servestack-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: BACKEND_UPSTREAM
+        value: https://servestack-api-l8ok.onrender.com

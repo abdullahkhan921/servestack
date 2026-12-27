@@ -1,40 +1,90 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AlertCircle, X } from 'lucide-react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AppProvider, useApp } from './context/AppContext';
-import { Navbar } from './components/Navbar';
-import { CartDrawer } from './components/CartDrawer';
-import { AuthModal, LocationModal } from './components/Modals';
-import { ChatbotWidget } from './components/ChatbotWidget';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { CustomerLayout, ManagerLayout, RiderLayout } from './components/PortalLayouts';
 import { HomePage } from './pages/HomePage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
 import { PosKitchenPage } from './pages/PosKitchenPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { RiderPortalPage } from './pages/RiderPortalPage';
+import { PortalLoginPage } from './pages/PortalLoginPage';
 
 const AppShell: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const { toast, dismissToast } = useApp();
 
   return (
-    <div className="min-vh-100 d-flex flex-column">
-      <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-      <div className="flex-grow-1">
-        <Routes>
-          <Route path="/" element={<HomePage searchQuery={searchQuery} />} />
-          <Route path="/track" element={<TrackOrderPage />} />
-          <Route path="/pos" element={<PosKitchenPage />} />
-          <Route path="/admin" element={<AdminDashboardPage />} />
-          <Route path="/rider" element={<RiderPortalPage />} />
-        </Routes>
-      </div>
-      <CartDrawer />
-      <LocationModal />
-      <AuthModal />
-      <ChatbotWidget />
+    <>
+      <Routes>
+        {/* Dedicated Multi-Portal Login & Customer Registration */}
+        <Route path="/login" element={<PortalLoginPage />} />
 
-      {/* Exact Cheezious Top-Center Notification Toasts */}
+        {/* Customer Portal (Public Storefront & Order Tracking) */}
+        <Route
+          path="/"
+          element={
+            <CustomerLayout searchQuery={searchQuery} onSearchChange={setSearchQuery}>
+              <HomePage searchQuery={searchQuery} />
+            </CustomerLayout>
+          }
+        />
+        <Route
+          path="/track"
+          element={
+            <CustomerLayout searchQuery={searchQuery} onSearchChange={setSearchQuery}>
+              <TrackOrderPage />
+            </CustomerLayout>
+          }
+        />
+
+        {/* Manager Portal (Strictly Restricted to ADMIN Role) */}
+        <Route
+          path="/manager"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']} portalName="Manager Portal" portalKey="manager">
+              <ManagerLayout>
+                <AdminDashboardPage />
+              </ManagerLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/admin" element={<Navigate to="/manager" replace />} />
+
+        {/* POS & Kitchen Portal (Strictly Restricted to ADMIN & STAFF Roles) */}
+        <Route
+          path="/pos"
+          element={
+            <ProtectedRoute
+              allowedRoles={['ADMIN', 'STAFF']}
+              portalName="Manager / Staff POS Portal"
+              portalKey="manager"
+            >
+              <ManagerLayout>
+                <PosKitchenPage />
+              </ManagerLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Rider Delivery Portal (Strictly Restricted to RIDER Role) */}
+        <Route
+          path="/rider"
+          element={
+            <ProtectedRoute allowedRoles={['RIDER']} portalName="Rider Delivery Portal" portalKey="rider">
+              <RiderLayout>
+                <RiderPortalPage />
+              </RiderLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      {/* Top-Center Notification Toasts */}
       {toast && (
         <div className="cz-toast-container" key={toast.id}>
           {toast.type === 'alert' ? (
@@ -68,7 +118,7 @@ const AppShell: React.FC = () => {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 };
 
@@ -76,7 +126,6 @@ export const App: React.FC = () => (
   <BrowserRouter>
     <AppProvider>
       <AppShell />
-      <SpeedInsights />
     </AppProvider>
   </BrowserRouter>
 );

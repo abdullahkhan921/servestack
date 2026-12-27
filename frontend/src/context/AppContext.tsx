@@ -55,6 +55,19 @@ const INITIAL_USERS: User[] = [
   { id: 4, name: 'Ali Raza', email: 'customer@servestack.pk', role: 'CUSTOMER', phone: '+92-312-9876543', isActive: true },
 ];
 
+export function getHomeRouteForRole(role: UserRole): string {
+  switch (role) {
+    case 'ADMIN':
+      return '/manager';
+    case 'STAFF':
+      return '/pos';
+    case 'RIDER':
+      return '/rider';
+    default:
+      return '/';
+  }
+}
+
 interface AppContextValue {
   apiConnected: boolean;
   user: User | null;
@@ -158,8 +171,18 @@ interface AppContextValue {
   toggleUserActive: (id: number) => Promise<void>;
   submitReview: (params: { menuItemId: number; rating: number; comment: string; reviewerName?: string }) => Promise<Review>;
   updateRiderLocation: (riderId: number, lat: number, lng: number, isAvailable?: boolean) => Promise<void>;
-  login: (email: string, password: string) => Promise<{ ok: boolean; message: string }>;
-  loginDemoRole: (role: 'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER') => void;
+  login: (
+    email: string,
+    password: string,
+    allowedRoles?: UserRole[],
+  ) => Promise<{ ok: boolean; message: string; user?: User }>;
+  registerCustomer: (params: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  }) => Promise<{ ok: boolean; message: string; user?: User }>;
+  loginDemoRole: (role: 'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER') => Promise<User>;
   logout: () => void;
   toast: ToastNotice | null;
   showToast: (msg: string, type?: 'info' | 'alert') => void;
@@ -1007,30 +1030,93 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Rider live location updated!');
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, allowedRoles?: UserRole[]) => {
     try {
       const res = await api.post('/auth/login', { email, password });
+      const loggedInUser: User = res.data.user;
+      if (allowedRoles && !allowedRoles.includes(loggedInUser.role)) {
+        return {
+          ok: false,
+          message: `Access denied: "${loggedInUser.email}" has role ${loggedInUser.role} and cannot sign into this portal (requires ${allowedRoles.join(' / ')}).`,
+        };
+      }
       localStorage.setItem('servestack_token', res.data.accessToken);
-      localStorage.setItem('servestack_user', JSON.stringify(res.data.user));
-      setUser(res.data.user);
+      localStorage.setItem('servestack_user', JSON.stringify(loggedInUser));
+      setUser(loggedInUser);
       setAuthModalOpen(false);
-      await hydrateProtectedData(res.data.user.role);
-      showToast(`Welcome back, ${res.data.user.name}!`);
-      return { ok: true, message: 'Signed in!' };
-    } catch {
+      await hydrateProtectedData(loggedInUser.role);
+      showToast(`Welcome back, ${loggedInUser.name} (${loggedInUser.role})!`);
+      return { ok: true, message: 'Signed in!', user: loggedInUser };
+    } catch (err: unknown) {
+      if (apiConnected) {
+        const msg =
+          (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+        const text = Array.isArray(msg) ? msg.join(', ') : msg;
+        return { ok: false, message: text || 'Invalid email or password.' };
+      }
       const matched = users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.isActive);
       if (matched) {
+        if (allowedRoles && !allowedRoles.includes(matched.role)) {
+          return {
+            ok: false,
+            message: `Access denied: "${matched.email}" has role ${matched.role} and cannot sign into this portal.`,
+          };
+        }
         localStorage.setItem('servestack_user', JSON.stringify(matched));
         setUser(matched);
         setAuthModalOpen(false);
         showToast(`Signed in (Preview Mode) as ${matched.name} (${matched.role})`);
-        return { ok: true, message: 'Signed in (Preview Mode)' };
+        return { ok: true, message: 'Signed in (Preview Mode)', user: matched };
       }
-      return { ok: false, message: 'Invalid credentials. Try admin@servestack.pk or Quick Role Switch below.' };
+      return { ok: false, message: 'Invalid credentials.' };
     }
   };
 
-  const loginDemoRole = (role: 'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER') => {
+  const registerCustomer: AppContextValue['registerCustomer'] = async ({
+    name,
+    email,
+    password,
+    phone,
+  }) => {
+    try {
+      const res = await api.post('/auth/register', {
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        phone: phone?.trim() || undefined,
+      });
+      const created: User = res.data.user;
+      localStorage.setItem('servestack_token', res.data.accessToken);
+      localStorage.setItem('servestack_user', JSON.stringify(created));
+      setUser(created);
+      setAuthModalOpen(false);
+      showToast(`Account created! Welcome to ServeStack, ${created.name}!`);
+      return { ok: true, message: 'Registered!', user: created };
+    } catch (err: unknown) {
+      if (apiConnected) {
+        const msg =
+          (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+        const text = Array.isArray(msg) ? msg.join(', ') : msg;
+        return { ok: false, message: text || 'Could not register account.' };
+      }
+      const created: User = {
+        id: Date.now(),
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        role: 'CUSTOMER',
+        phone: phone?.trim() || null,
+        isActive: true,
+      };
+      setUsers((prev) => [created, ...prev]);
+      localStorage.setItem('servestack_user', JSON.stringify(created));
+      setUser(created);
+      setAuthModalOpen(false);
+      showToast(`Registered (Preview Mode): ${created.name}`);
+      return { ok: true, message: 'Registered!', user: created };
+    }
+  };
+
+  const loginDemoRole = async (role: 'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER') => {
     const demoCreds: Record<'ADMIN' | 'STAFF' | 'RIDER' | 'CUSTOMER', { email: string; password: string }> = {
       ADMIN: { email: 'admin@servestack.pk', password: 'Admin123!' },
       STAFF: { email: 'staff@servestack.pk', password: 'Staff123!' },
@@ -1038,14 +1124,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       CUSTOMER: { email: 'customer@servestack.pk', password: 'Customer123!' },
     };
     if (apiConnected) {
-      login(demoCreds[role].email, demoCreds[role].password);
-      return;
+      const res = await login(demoCreds[role].email, demoCreds[role].password);
+      if (res.ok && res.user) return res.user;
     }
     const matched = users.find((u) => u.role === role) || INITIAL_USERS[0];
     localStorage.setItem('servestack_user', JSON.stringify(matched));
     setUser(matched);
     setAuthModalOpen(false);
     showToast(`Switched to ${matched.name} (${matched.role})`);
+    return matched;
   };
 
   const logout = () => {
@@ -1123,6 +1210,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitReview,
         updateRiderLocation,
         login,
+        registerCustomer,
         loginDemoRole,
         logout,
         toast,

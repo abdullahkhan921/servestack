@@ -3,12 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Bike,
   ChevronRight,
-  LayoutDashboard,
+  Lock,
   MapPin,
   Menu,
   Phone,
   Pizza,
   Search,
+  ShieldCheck,
   ShoppingCart,
   Store,
   Truck,
@@ -16,7 +17,7 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp, getHomeRouteForRole } from '../context/AppContext';
 
 interface NavbarProps {
   searchQuery: string;
@@ -187,32 +188,45 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
           </div>
         </div>
 
-        {/* Compact ServeStack Multi-Portal Navigation Bar */}
+        {/* Customer-Only Sub-Navigation Bar (Role-Based Separation) */}
         <div className="cz-subnav px-3 px-xl-4 py-1 d-flex flex-wrap align-items-center justify-content-between gap-2">
           <nav className="d-flex align-items-center gap-1 overflow-auto">
             <Link className={location.pathname === '/' ? 'active' : ''} to="/">
               Explore Menu
             </Link>
             <Link className={location.pathname === '/track' ? 'active' : ''} to="/track">
-              Track Order
+              Track &amp; Re-Order
             </Link>
-            <Link className={location.pathname === '/pos' ? 'active' : ''} to="/pos">
-              POS &amp; Kitchen
-            </Link>
-            <Link className={location.pathname === '/admin' ? 'active' : ''} to="/admin">
-              Admin Panel
-            </Link>
-            <Link className={location.pathname === '/rider' ? 'active' : ''} to="/rider">
-              Rider Portal
-            </Link>
+            {user && user.role !== 'CUSTOMER' && (
+              <Link
+                to={getHomeRouteForRole(user.role)}
+                className="fw-bold text-white px-2 rounded-2"
+                style={{ background: '#111827' }}
+              >
+                Open {user.role === 'ADMIN' ? 'Manager' : user.role === 'STAFF' ? 'POS' : 'Rider'} Portal →
+              </Link>
+            )}
           </nav>
-          <span className="d-none d-md-inline small fw-semibold" style={{ color: apiConnected ? '#15803d' : '#ea580c' }}>
-            {apiConnected ? '● Live NestJS API Connected' : '● Interactive Preview Mode'}
-          </span>
+          <div className="d-flex align-items-center gap-3">
+            {!user && (
+              <div className="d-none d-sm-flex align-items-center gap-2 small">
+                <Link to="/login?portal=manager" className="text-decoration-none fw-semibold text-dark d-inline-flex align-items-center gap-1">
+                  <ShieldCheck size={14} className="text-danger" /> Manager / Staff Login
+                </Link>
+                <span className="text-muted">·</span>
+                <Link to="/login?portal=rider" className="text-decoration-none fw-semibold text-dark d-inline-flex align-items-center gap-1">
+                  <Bike size={14} className="text-success" /> Rider Login
+                </Link>
+              </div>
+            )}
+            <span className="d-none d-lg-inline small fw-semibold" style={{ color: apiConnected ? '#15803d' : '#ea580c' }}>
+              {apiConnected ? '● Live NestJS API Connected' : '● Interactive Preview Mode'}
+            </span>
+          </div>
         </div>
       </header>
 
-      {/* Cheezious-style Left Slide-Over Navigation Drawer */}
+      {/* Cheezious-style Left Slide-Over Navigation Drawer (Customer-Scoped) */}
       {drawerOpen && (
         <div className="cz-nav-drawer-backdrop" onClick={() => setDrawerOpen(false)}>
           <div className="cz-nav-drawer" onClick={(e) => e.stopPropagation()}>
@@ -226,10 +240,10 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                 </div>
                 <div>
                   <div className="small text-muted">
-                    {user ? `Signed in (${user.role})` : 'Login to explore'}
+                    {user ? `Signed in (${user.role})` : 'Customer Portal'}
                   </div>
                   <div className="fw-bold fs-6">
-                    {user ? user.name : 'World of flavors'}
+                    {user ? user.name : 'Welcome to ServeStack'}
                   </div>
                 </div>
               </div>
@@ -253,15 +267,13 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                   SIGN OUT
                 </button>
               ) : (
-                <button
+                <Link
+                  to="/login?portal=customer"
                   className="btn btn-outline-dark w-100 fw-bold btn-sm"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setAuthModalOpen(true);
-                  }}
+                  onClick={() => setDrawerOpen(false)}
                 >
-                  LOGIN
-                </button>
+                  CUSTOMER LOGIN / REGISTER
+                </Link>
               )}
             </div>
 
@@ -280,27 +292,6 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
               >
                 <Truck size={18} className="text-danger" /> Order Tracking &amp; Re-order
               </Link>
-              <Link
-                to="/pos"
-                onClick={() => setDrawerOpen(false)}
-                className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
-              >
-                <Store size={18} className="text-danger" /> POS &amp; Kitchen Display
-              </Link>
-              <Link
-                to="/admin"
-                onClick={() => setDrawerOpen(false)}
-                className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
-              >
-                <LayoutDashboard size={18} className="text-danger" /> Admin Reports &amp; Inventory
-              </Link>
-              <Link
-                to="/rider"
-                onClick={() => setDrawerOpen(false)}
-                className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
-              >
-                <Bike size={18} className="text-danger" /> Rider Delivery Portal
-              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -312,6 +303,23 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
               >
                 <MapPin size={18} className="text-danger" /> Branch Locator
               </button>
+
+              <hr className="my-2" />
+              <div className="small text-muted fw-bold px-2 mb-1">RESTRICTED PORTALS</div>
+              <Link
+                to="/login?portal=manager"
+                onClick={() => setDrawerOpen(false)}
+                className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
+              >
+                <Lock size={16} className="text-dark" /> Manager / Staff Portal Login
+              </Link>
+              <Link
+                to="/login?portal=rider"
+                onClick={() => setDrawerOpen(false)}
+                className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
+              >
+                <Bike size={16} className="text-success" /> Rider Delivery Portal Login
+              </Link>
             </div>
 
             {/* Bottom full-width yellow Hotline CTA matching Cheezious */}

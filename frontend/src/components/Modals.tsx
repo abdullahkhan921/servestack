@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  Bike,
   ChevronRight,
   Crosshair,
   MapPin,
   Pizza,
   Search,
+  ShieldCheck,
+  ShoppingBag,
   Store,
   X,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp, getHomeRouteForRole } from '../context/AppContext';
 import { CHEEZIOUS_BRANCHES } from '../data/demoData';
+import { UserRole } from '../types';
 
 export const LocationModal: React.FC = () => {
   const {
@@ -256,19 +261,45 @@ export const LocationModal: React.FC = () => {
 };
 
 export const AuthModal: React.FC = () => {
-  const { authModalOpen, setAuthModalOpen, login, loginDemoRole, showToast } = useApp();
-  const [mode, setMode] = useState<'phone' | 'email'>('phone');
-  const [phone, setPhone] = useState('3001234567');
-  const [email, setEmail] = useState('admin@servestack.pk');
-  const [password, setPassword] = useState('Admin123!');
+  const { authModalOpen, setAuthModalOpen, login, showToast } = useApp();
+  const navigate = useNavigate();
+  const [portal, setPortal] = useState<'customer' | 'manager' | 'rider'>('customer');
+  const [email, setEmail] = useState('customer@servestack.pk');
+  const [password, setPassword] = useState('Customer123!');
   const [err, setErr] = useState('');
 
   if (!authModalOpen) return null;
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  const portalRoles: Record<'customer' | 'manager' | 'rider', UserRole[]> = {
+    customer: ['CUSTOMER'],
+    manager: ['ADMIN', 'STAFF'],
+    rider: ['RIDER'],
+  };
+
+  const switchPortal = (p: 'customer' | 'manager' | 'rider') => {
+    setPortal(p);
+    setErr('');
+    if (p === 'customer') {
+      setEmail('customer@servestack.pk');
+      setPassword('Customer123!');
+    } else if (p === 'manager') {
+      setEmail('admin@servestack.pk');
+      setPassword('Admin123!');
+    } else {
+      setEmail('rider@servestack.pk');
+      setPassword('Rider123!');
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await login(email, password);
-    if (!res.ok) setErr(res.message);
+    setErr('');
+    const res = await login(email, password, portalRoles[portal]);
+    if (!res.ok) {
+      setErr(res.message);
+    } else if (res.user) {
+      navigate(getHomeRouteForRole(res.user.role));
+    }
   };
 
   return (
@@ -290,108 +321,90 @@ export const AuthModal: React.FC = () => {
           <div className="text-center mb-3">
             <div
               className="mx-auto mb-2 rounded-3 d-flex align-items-center justify-content-center"
-              style={{ width: 54, height: 54, background: '#fbd116', boxShadow: '0 3px 0 #f15b25' }}
+              style={{ width: 52, height: 52, background: '#fbd116', boxShadow: '0 3px 0 #f15b25' }}
             >
-              <Pizza size={28} />
+              <Pizza size={26} />
             </div>
-            <h5 className="fw-bold mb-1">Hey there, feeling hungry?</h5>
+            <h5 className="fw-bold mb-1">ServeStack Portal Sign-In</h5>
             <div className="small text-muted">
-              {mode === 'phone'
-                ? 'Please enter your phone number to sign in'
-                : 'Sign in with your ServeStack account'}
+              Select your role portal — access is enforced via JWT &amp; RBAC
             </div>
           </div>
 
           <div className="btn-group btn-group-sm w-100 mb-3">
             <button
               type="button"
-              className={`btn fw-bold ${mode === 'phone' ? 'btn-dark text-warning' : 'btn-outline-dark'}`}
-              onClick={() => setMode('phone')}
+              className={`btn fw-bold d-inline-flex align-items-center justify-content-center gap-1 ${
+                portal === 'customer' ? 'btn-warning text-dark' : 'btn-outline-dark'
+              }`}
+              onClick={() => switchPortal('customer')}
             >
-              Continue with Phone
+              <ShoppingBag size={14} /> Customer
             </button>
             <button
               type="button"
-              className={`btn fw-bold ${mode === 'email' ? 'btn-dark text-warning' : 'btn-outline-dark'}`}
-              onClick={() => setMode('email')}
+              className={`btn fw-bold d-inline-flex align-items-center justify-content-center gap-1 ${
+                portal === 'manager' ? 'btn-dark text-warning' : 'btn-outline-dark'
+              }`}
+              onClick={() => switchPortal('manager')}
             >
-              Staff / Admin Email
+              <ShieldCheck size={14} /> Manager / Staff
+            </button>
+            <button
+              type="button"
+              className={`btn fw-bold d-inline-flex align-items-center justify-content-center gap-1 ${
+                portal === 'rider' ? 'btn-success text-white' : 'btn-outline-dark'
+              }`}
+              onClick={() => switchPortal('rider')}
+            >
+              <Bike size={14} /> Rider
             </button>
           </div>
 
-          {mode === 'phone' ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                loginDemoRole('CUSTOMER');
-                showToast(`OTP verified for +92${phone} — Welcome to ServeStack!`, 'info');
-              }}
-              className="d-flex flex-column gap-3"
-            >
-              <div className="input-group">
-                <span className="input-group-text bg-light fw-bold">+92</span>
-                <input
-                  className="form-control"
-                  placeholder="301xxxxxxx"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                />
-              </div>
-              <button type="submit" className="cz-btn-yellow w-100 py-2">
-                SEND OTP
-              </button>
+          <form onSubmit={handleSubmit} className="d-flex flex-column gap-2">
+            <input
+              type="email"
+              className="form-control"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <input
+              type="password"
+              className="form-control"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            {err && <div className="alert alert-danger py-2 small mb-0">{err}</div>}
+            <button type="submit" className="cz-btn-yellow w-100 py-2 mt-1">
+              SIGN IN TO {portal.toUpperCase()} PORTAL
+            </button>
+            {portal === 'customer' && (
               <button
                 type="button"
-                className="cz-btn-orange w-100 py-2"
+                className="btn btn-outline-secondary btn-sm mt-1"
                 onClick={() => {
                   setAuthModalOpen(false);
-                  showToast('Continuing as Guest — enjoy ordering!', 'info');
+                  navigate('/login?portal=customer');
                 }}
               >
-                CONTINUE AS A GUEST
+                New Customer? Create Account
               </button>
-            </form>
-          ) : (
-            <form onSubmit={handleEmailSubmit} className="d-flex flex-column gap-2">
-              <input
-                type="email"
-                className="form-control"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <input
-                type="password"
-                className="form-control"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              {err && <div className="alert alert-danger py-2 small mb-0">{err}</div>}
-              <button type="submit" className="cz-btn-yellow w-100 py-2 mt-1">
-                SIGN IN
-              </button>
-            </form>
-          )}
-
-          <hr className="my-3" />
-          <div className="small text-muted fw-semibold mb-2 text-center">
-            Quick Demo Role Switch (for Project Demo):
-          </div>
-          <div className="row g-2">
-            {(['ADMIN', 'STAFF', 'RIDER', 'CUSTOMER'] as const).map((r) => (
-              <div className="col-6" key={r}>
-                <button
-                  type="button"
-                  className="btn btn-outline-dark btn-sm w-100 fw-bold"
-                  onClick={() => loginDemoRole(r)}
-                >
-                  {r}
-                </button>
-              </div>
-            ))}
-          </div>
+            )}
+            <button
+              type="button"
+              className="btn btn-link btn-sm text-muted text-decoration-none"
+              onClick={() => {
+                setAuthModalOpen(false);
+                showToast('Continuing as Guest on Customer Storefront.', 'info');
+              }}
+            >
+              Continue as Guest
+            </button>
+          </form>
         </div>
       </div>
     </div>
