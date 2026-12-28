@@ -32,4 +32,4 @@ services:
     plan: free
     envVars:
       - key: BACKEND_UPSTREAM
-        value: https://servestack-api-l8ok.onrender.com
+        value: https://servestack-api-docker.onrender.com

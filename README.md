@@ -8,8 +8,8 @@
 | Resource | Live Link |
 | :--- | :--- |
 | **Live Docker Web App (Nginx Container on Render)** | https://servestack-web.onrender.com/ |
-| **Live REST API (Render + Neon PostgreSQL)** | https://servestack-api-l8ok.onrender.com/api/health |
-| **Interactive Swagger OpenAPI Docs** | https://servestack-api-l8ok.onrender.com/api/docs |
+| **Live Docker REST API (NestJS Container on Render + Neon)** | https://servestack-api-docker.onrender.com/api/health |
+| **Interactive Swagger OpenAPI Docs** | https://servestack-api-docker.onrender.com/api/docs |
 | **GitHub Repository** | https://github.com/abdullahkhan921/servestack |
 | **Jira Kanban Board (`29 / 29 Done`)** | https://students-team-fs5bg5hy.atlassian.net/jira/software/projects/SS/boards/3 |
 
