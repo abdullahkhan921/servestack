@@ -14,7 +14,7 @@ import { AuthUser } from '../common/decorators/current-user.decorator';
 @Injectable()
 export class ChatbotService {
   private readonly logger = new Logger(ChatbotService.name);
-  private readonly modelName = 'gemini-2.5-flash';
+  private readonly defaultModelName = 'gemini-3.5-flash-lite';
 
   constructor(
     private readonly configService: ConfigService,
@@ -88,39 +88,51 @@ export class ChatbotService {
     });
 
     const apiKey = this.configService.get<string>('GEMINI_API_KEY', '').trim();
+    const configuredModel = this.configService
+      .get<string>('GEMINI_MODEL', this.defaultModelName)
+      .trim();
+    const candidateModels = Array.from(
+      new Set([configuredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']),
+    );
     let reply = '';
-    let poweredBy: 'gemini-2.5-flash' | 'database-fallback' = 'gemini-2.5-flash';
+    let poweredBy: string = configuredModel;
 
     if (apiKey) {
-      try {
-        const ai = new GoogleGenAI({ apiKey });
-        const priorTurns = (dto.history || [])
-          .slice(-10)
-          .filter((h) => h.text && h.text.trim().length > 0)
-          .map((h) => ({
-            role: h.role === 'user' ? 'user' : 'model',
-            parts: [{ text: h.text.trim() }],
-          }));
+      const ai = new GoogleGenAI({ apiKey });
+      const priorTurns = (dto.history || [])
+        .slice(-10)
+        .filter((h) => h.text && h.text.trim().length > 0)
+        .map((h) => ({
+          role: h.role === 'user' ? 'user' : 'model',
+          parts: [{ text: h.text.trim() }],
+        }));
 
-        const contents = [
-          ...priorTurns,
-          { role: 'user', parts: [{ text }] },
-        ];
+      const contents = [
+        ...priorTurns,
+        { role: 'user', parts: [{ text }] },
+      ];
 
-        const response = await ai.models.generateContent({
-          model: this.modelName,
-          contents,
-          config: {
-            systemInstruction,
-            temperature: 0.35,
-            maxOutputTokens: 512,
-          },
-        });
-
-        reply = (response.text || '').trim();
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        this.logger.warn(`Gemini API call failed (${msg}); using grounded DB fallback.`);
+      for (const model of candidateModels) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              systemInstruction,
+              temperature: 0.35,
+              maxOutputTokens: 512,
+            },
+          });
+          const textOut = (response.text || '').trim();
+          if (textOut) {
+            reply = textOut;
+            poweredBy = model;
+            break;
+          }
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          this.logger.warn(`Gemini model "${model}" failed (${msg}); trying next candidate.`);
+        }
       }
     } else {
       this.logger.warn(
