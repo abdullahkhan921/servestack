@@ -60,7 +60,7 @@ export function getHomeRouteForRole(role: UserRole): string {
     case 'ADMIN':
       return '/manager';
     case 'STAFF':
-      return '/pos';
+      return '/kitchen';
     case 'RIDER':
       return '/rider';
     default:
@@ -152,6 +152,17 @@ interface AppContextValue {
   addCategory: (cat: { name: string; description?: string }) => Promise<void>;
   deleteCategory: (categoryId: number) => Promise<{ ok: boolean; message: string }>;
   addMenuItem: (item: { categoryId: number; name: string; description: string; price: number; imageUrl?: string }) => Promise<void>;
+  updateMenuItem: (
+    id: number,
+    updates: {
+      categoryId?: number;
+      name?: string;
+      description?: string;
+      price?: number;
+      imageUrl?: string;
+      isAvailable?: boolean;
+    },
+  ) => Promise<void>;
   updateMenuItemPrice: (id: number, price: number) => Promise<void>;
   toggleMenuItemAvailability: (id: number) => Promise<void>;
   addSupplier: (sup: { name: string; phone: string; email?: string; address?: string }) => Promise<void>;
@@ -515,9 +526,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         } else if (
           (params.paymentMethod === 'JAZZCASH' || params.paymentMethod === 'EASYPAISA') &&
-          params.transactionReference
+          params.transactionReference &&
+          created?.id
         ) {
-          created = { ...created, paymentStatus: 'PAID' };
+          const cleanDigits = (params.walletPhone || '03011234567').replace(/\D/g, '');
+          const walletRes = await api
+            .post('/payments/wallet/pay', {
+              orderId: created.id,
+              provider: params.paymentMethod,
+              mobileNumber: /^03\d{9}$/.test(cleanDigits) ? cleanDigits : '03011234567',
+              mpin: '1234',
+            })
+            .catch(() => null);
+          created = {
+            ...created,
+            paymentStatus: 'PAID',
+            transactionReference:
+              walletRes?.data?.transactionReference ?? params.transactionReference,
+          };
         }
 
         setOrders((prev) => [created, ...prev]);
@@ -871,10 +897,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Added "${item.name}" to the menu!`);
   };
 
+  const updateMenuItem: AppContextValue['updateMenuItem'] = async (id, updates) => {
+    if (apiConnected) await api.patch(`/menu-items/${id}`, updates).catch(() => null);
+    const nextCat =
+      updates.categoryId !== undefined
+        ? categories.find((c) => c.id === updates.categoryId)
+        : undefined;
+    setMenuItems((prev) =>
+      prev.map((m) =>
+        m.id === id
+          ? {
+              ...m,
+              ...updates,
+              category: nextCat ?? m.category,
+            }
+          : m,
+      ),
+    );
+    showToast('Menu item updated (historical order snapshots unaffected)!');
+  };
+
   const updateMenuItemPrice = async (id: number, price: number) => {
-    if (apiConnected) await api.patch(`/menu-items/${id}`, { price }).catch(() => null);
-    setMenuItems((prev) => prev.map((m) => (m.id === id ? { ...m, price } : m)));
-    showToast('Menu item price updated (historical order snapshots unaffected)!');
+    await updateMenuItem(id, { price });
   };
 
   const toggleMenuItemAvailability = async (id: number) => {
@@ -1208,6 +1252,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addCategory,
         deleteCategory,
         addMenuItem,
+        updateMenuItem,
         updateMenuItemPrice,
         toggleMenuItemAvailability,
         addSupplier,

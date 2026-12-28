@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Bike,
+  ChefHat,
   Lock,
   Mail,
   Phone,
@@ -15,7 +16,7 @@ import {
 import { useApp, getHomeRouteForRole } from '../context/AppContext';
 import { UserRole } from '../types';
 
-type PortalTab = 'customer' | 'manager' | 'rider';
+type PortalTab = 'customer' | 'manager' | 'kitchen' | 'rider';
 
 const PORTAL_META: Record<
   PortalTab,
@@ -31,7 +32,7 @@ const PORTAL_META: Record<
 > = {
   customer: {
     title: 'Customer Portal',
-    subtitle: 'Order pizzas & burgers, apply promo codes, track orders & submit BERT-rated reviews',
+    subtitle: 'Browse the ServeStack menu, authorize payment, track orders & submit BERT-rated reviews',
     badge: 'CUSTOMER',
     accent: '#f15b25',
     allowedRoles: ['CUSTOMER'],
@@ -39,18 +40,27 @@ const PORTAL_META: Record<
     defaultPass: 'Customer123!',
   },
   manager: {
-    title: 'Manager & Staff Portal',
-    subtitle: 'Restricted to Restaurant Managers (Admin) & Counter Staff for POS, Kitchen, Inventory & Reports',
-    badge: 'ADMIN / STAFF',
+    title: 'Manager Portal',
+    subtitle: 'Strictly for Restaurant Manager (ADMIN) — Revenue & Order Figures, Menu Editing, Inventory & CRUD',
+    badge: 'MANAGER ONLY',
     accent: '#111827',
-    allowedRoles: ['ADMIN', 'STAFF'],
+    allowedRoles: ['ADMIN'],
     defaultEmail: 'admin@servestack.pk',
     defaultPass: 'Admin123!',
   },
+  kitchen: {
+    title: 'Kitchen Portal',
+    subtitle: 'Strictly for Kitchen Staff (STAFF) — Accept/Reject Authorized Orders, Preparation & Rider Dispatch',
+    badge: 'KITCHEN ONLY',
+    accent: '#c2410c',
+    allowedRoles: ['STAFF'],
+    defaultEmail: 'staff@servestack.pk',
+    defaultPass: 'Staff123!',
+  },
   rider: {
     title: 'Rider Delivery Portal',
-    subtitle: 'Restricted to Delivery Riders for assigned deliveries, Google Maps navigation & live GPS updates',
-    badge: 'RIDER',
+    subtitle: 'Strictly for Delivery Riders (RIDER) — Assigned Deliveries, Google Maps Navigation & Live GPS',
+    badge: 'RIDER ONLY',
     accent: '#059669',
     allowedRoles: ['RIDER'],
     defaultEmail: 'rider@servestack.pk',
@@ -65,7 +75,7 @@ export const PortalLoginPage: React.FC = () => {
 
   const initialTab = (searchParams.get('portal') as PortalTab) || 'customer';
   const [portal, setPortal] = useState<PortalTab>(
-    ['customer', 'manager', 'rider'].includes(initialTab) ? initialTab : 'customer',
+    ['customer', 'manager', 'kitchen', 'rider'].includes(initialTab) ? initialTab : 'customer',
   );
   const [isRegister, setIsRegister] = useState(false);
 
@@ -78,7 +88,7 @@ export const PortalLoginPage: React.FC = () => {
 
   useEffect(() => {
     const p = searchParams.get('portal') as PortalTab | null;
-    if (p && ['customer', 'manager', 'rider'].includes(p)) {
+    if (p && ['customer', 'manager', 'kitchen', 'rider'].includes(p)) {
       setPortal(p);
       setIsRegister(false);
       setEmail(PORTAL_META[p].defaultEmail);
@@ -137,7 +147,7 @@ export const PortalLoginPage: React.FC = () => {
         background: 'linear-gradient(135deg, #111827 0%, #1f2937 55%, #0f172a 100%)',
       }}
     >
-      <div className="w-100" style={{ maxWidth: 560 }}>
+      <div className="w-100" style={{ maxWidth: 580 }}>
         {/* Brand Top Bar */}
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <Link to="/" className="text-decoration-none d-inline-flex align-items-center gap-2 text-white fw-bold fs-5">
@@ -167,44 +177,54 @@ export const PortalLoginPage: React.FC = () => {
 
         {/* Main Card */}
         <div className="card border-0 shadow-lg rounded-4 overflow-hidden">
-          {/* 3-Portal Selector Tabs */}
+          {/* 4 Isolated Portal Selector Tabs */}
           <div className="row g-0 border-bottom bg-light text-center">
-            <div className="col-4">
+            <div className="col-3">
               <button
                 type="button"
                 onClick={() => switchPortal('customer')}
-                className={`btn w-100 rounded-0 py-3 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
+                className={`btn w-100 rounded-0 py-3 px-1 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
                   portal === 'customer' ? 'bg-white text-dark border-bottom border-3 border-warning' : 'text-muted'
                 }`}
               >
                 <ShoppingBag size={18} color={portal === 'customer' ? '#f15b25' : '#64748b'} />
-                <span>Customer</span>
+                <span className="text-nowrap" style={{ fontSize: '0.78rem' }}>Customer</span>
               </button>
             </div>
-            <div className="col-4">
+            <div className="col-3">
               <button
                 type="button"
                 onClick={() => switchPortal('manager')}
-                className={`btn w-100 rounded-0 py-3 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
+                className={`btn w-100 rounded-0 py-3 px-1 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
                   portal === 'manager' ? 'bg-white text-dark border-bottom border-3 border-dark' : 'text-muted'
                 }`}
               >
                 <ShieldCheck size={18} color={portal === 'manager' ? '#111827' : '#64748b'} />
-                <span className="text-nowrap">
-                  Manager<span className="d-none d-sm-inline"> / Staff</span>
-                </span>
+                <span className="text-nowrap" style={{ fontSize: '0.78rem' }}>Manager</span>
               </button>
             </div>
-            <div className="col-4">
+            <div className="col-3">
+              <button
+                type="button"
+                onClick={() => switchPortal('kitchen')}
+                className={`btn w-100 rounded-0 py-3 px-1 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
+                  portal === 'kitchen' ? 'bg-white text-dark border-bottom border-3 border-danger' : 'text-muted'
+                }`}
+              >
+                <ChefHat size={18} color={portal === 'kitchen' ? '#c2410c' : '#64748b'} />
+                <span className="text-nowrap" style={{ fontSize: '0.78rem' }}>Kitchen</span>
+              </button>
+            </div>
+            <div className="col-3">
               <button
                 type="button"
                 onClick={() => switchPortal('rider')}
-                className={`btn w-100 rounded-0 py-3 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
+                className={`btn w-100 rounded-0 py-3 px-1 fw-bold small d-flex flex-column align-items-center gap-1 border-0 ${
                   portal === 'rider' ? 'bg-white text-dark border-bottom border-3 border-success' : 'text-muted'
                 }`}
               >
                 <Bike size={18} color={portal === 'rider' ? '#059669' : '#64748b'} />
-                <span>Rider</span>
+                <span className="text-nowrap" style={{ fontSize: '0.78rem' }}>Rider</span>
               </button>
             </div>
           </div>
@@ -336,9 +356,9 @@ export const PortalLoginPage: React.FC = () => {
               </button>
             </form>
 
-            {/* Helpful Demo Accounts Reference for Instructor Evaluation */}
+            {/* Role-Specific Account Autofill */}
             <div className="mt-4 p-3 rounded-3 bg-light border small">
-              <div className="fw-bold text-dark mb-2">Role-Based Accounts (Click to Autofill):</div>
+              <div className="fw-bold text-dark mb-2">Role Account (Click to Autofill):</div>
               <div className="d-flex flex-wrap gap-2">
                 {portal === 'customer' && (
                   <button
@@ -354,28 +374,28 @@ export const PortalLoginPage: React.FC = () => {
                   </button>
                 )}
                 {portal === 'manager' && (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-dark fw-semibold"
-                      onClick={() => {
-                        setEmail('admin@servestack.pk');
-                        setPassword('Admin123!');
-                      }}
-                    >
-                      Manager (ADMIN): admin@servestack.pk
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-secondary fw-semibold"
-                      onClick={() => {
-                        setEmail('staff@servestack.pk');
-                        setPassword('Staff123!');
-                      }}
-                    >
-                      Staff (POS): staff@servestack.pk
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-dark fw-semibold"
+                    onClick={() => {
+                      setEmail('admin@servestack.pk');
+                      setPassword('Admin123!');
+                    }}
+                  >
+                    Manager (ADMIN): admin@servestack.pk
+                  </button>
+                )}
+                {portal === 'kitchen' && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-danger fw-semibold"
+                    onClick={() => {
+                      setEmail('staff@servestack.pk');
+                      setPassword('Staff123!');
+                    }}
+                  >
+                    Kitchen (STAFF): staff@servestack.pk
+                  </button>
                 )}
                 {portal === 'rider' && (
                   <button
@@ -386,7 +406,7 @@ export const PortalLoginPage: React.FC = () => {
                       setPassword('Rider123!');
                     }}
                   >
-                    Rider: rider@servestack.pk
+                    Rider (RIDER): rider@servestack.pk
                   </button>
                 )}
               </div>

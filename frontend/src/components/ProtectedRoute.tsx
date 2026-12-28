@@ -7,7 +7,7 @@ import { UserRole } from '../types';
 interface ProtectedRouteProps {
   allowedRoles: UserRole[];
   portalName: string;
-  portalKey: 'customer' | 'manager' | 'rider';
+  portalKey: 'customer' | 'manager' | 'kitchen' | 'rider';
   children: React.ReactNode;
 }
 

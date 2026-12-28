@@ -91,7 +91,7 @@ export class OrdersController {
   @Patch(':id')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  @Roles(UserRole.STAFF)
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateOrderDto) {
     return this.ordersService.update(id, dto);
   }
@@ -99,7 +99,7 @@ export class OrdersController {
   @Patch(':id/status')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  @Roles(UserRole.STAFF)
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateOrderStatusDto,
@@ -110,7 +110,7 @@ export class OrdersController {
   @Patch(':id/accept')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  @Roles(UserRole.STAFF)
   accept(@Param('id', ParseIntPipe) id: number) {
     return this.ordersService.acceptOrder(id);
   }
@@ -118,7 +118,7 @@ export class OrdersController {
   @Patch(':id/reject')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  @Roles(UserRole.STAFF)
   reject(@Param('id', ParseIntPipe) id: number, @Body() dto: RejectOrderDto) {
     return this.ordersService.rejectOrder(id, dto.reason);
   }
@@ -126,7 +126,7 @@ export class OrdersController {
   @Patch(':id/assign-rider')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  @Roles(UserRole.STAFF)
   assignRider(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: AssignRiderDto,
@@ -137,7 +137,7 @@ export class OrdersController {
   @Patch(':id/delivery-status')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.RIDER, UserRole.ADMIN, UserRole.STAFF)
+  @Roles(UserRole.RIDER, UserRole.STAFF)
   updateDeliveryStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateDeliveryStatusDto,

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Bike,
+  ChefHat,
   ChevronRight,
   Lock,
   MapPin,
@@ -203,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                 className="fw-bold text-white px-2 rounded-2"
                 style={{ background: '#111827' }}
               >
-                Open {user.role === 'ADMIN' ? 'Manager' : user.role === 'STAFF' ? 'POS' : 'Rider'} Portal →
+                Open {user.role === 'ADMIN' ? 'Manager' : user.role === 'STAFF' ? 'Kitchen' : 'Rider'} Portal →
               </Link>
             )}
           </nav>
@@ -211,7 +212,11 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
             {!user && (
               <div className="d-none d-sm-flex align-items-center gap-2 small">
                 <Link to="/login?portal=manager" className="text-decoration-none fw-semibold text-dark d-inline-flex align-items-center gap-1">
-                  <ShieldCheck size={14} className="text-danger" /> Manager / Staff Login
+                  <ShieldCheck size={14} className="text-dark" /> Manager Login
+                </Link>
+                <span className="text-muted">·</span>
+                <Link to="/login?portal=kitchen" className="text-decoration-none fw-semibold text-dark d-inline-flex align-items-center gap-1">
+                  <ChefHat size={14} className="text-danger" /> Kitchen Login
                 </Link>
                 <span className="text-muted">·</span>
                 <Link to="/login?portal=rider" className="text-decoration-none fw-semibold text-dark d-inline-flex align-items-center gap-1">
@@ -311,7 +316,14 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                 onClick={() => setDrawerOpen(false)}
                 className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
               >
-                <Lock size={16} className="text-dark" /> Manager / Staff Portal Login
+                <Lock size={16} className="text-dark" /> Manager Portal Login
+              </Link>
+              <Link
+                to="/login?portal=kitchen"
+                onClick={() => setDrawerOpen(false)}
+                className="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none text-dark fw-semibold"
+              >
+                <ChefHat size={16} className="text-danger" /> Kitchen Portal Login
               </Link>
               <Link
                 to="/login?portal=rider"

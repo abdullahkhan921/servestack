@@ -3,10 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AlertCircle, X } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { CustomerLayout, ManagerLayout, RiderLayout } from './components/PortalLayouts';
+import { CustomerLayout, KitchenLayout, ManagerLayout, RiderLayout } from './components/PortalLayouts';
 import { HomePage } from './pages/HomePage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
-import { PosKitchenPage } from './pages/PosKitchenPage';
+import { KitchenPortalPage } from './pages/KitchenPortalPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { RiderPortalPage } from './pages/RiderPortalPage';
 import { PortalLoginPage } from './pages/PortalLoginPage';
@@ -18,10 +18,10 @@ const AppShell: React.FC = () => {
   return (
     <>
       <Routes>
-        {/* Dedicated Multi-Portal Login & Customer Registration */}
+        {/* Dedicated 4-Portal Login & Customer Registration */}
         <Route path="/login" element={<PortalLoginPage />} />
 
-        {/* Customer Portal (Public Storefront & Order Tracking) */}
+        {/* 1. Customer Portal (Public Storefront Menu, Checkout & Live Order Tracking) */}
         <Route
           path="/"
           element={
@@ -39,7 +39,7 @@ const AppShell: React.FC = () => {
           }
         />
 
-        {/* Manager Portal (Strictly Restricted to ADMIN Role) */}
+        {/* 2. Manager Portal (STRICTLY ADMIN ONLY — Revenue Figures, Menu Edit, Inventory & CRUD) */}
         <Route
           path="/manager"
           element={
@@ -52,23 +52,20 @@ const AppShell: React.FC = () => {
         />
         <Route path="/admin" element={<Navigate to="/manager" replace />} />
 
-        {/* POS & Kitchen Portal (Strictly Restricted to ADMIN & STAFF Roles) */}
+        {/* 3. Kitchen Portal (STRICTLY STAFF ONLY — Accept/Reject Authorized Orders & Prep Board; NO Manager Access!) */}
         <Route
-          path="/pos"
+          path="/kitchen"
           element={
-            <ProtectedRoute
-              allowedRoles={['ADMIN', 'STAFF']}
-              portalName="Manager / Staff POS Portal"
-              portalKey="manager"
-            >
-              <ManagerLayout>
-                <PosKitchenPage />
-              </ManagerLayout>
+            <ProtectedRoute allowedRoles={['STAFF']} portalName="Kitchen Portal" portalKey="kitchen">
+              <KitchenLayout>
+                <KitchenPortalPage />
+              </KitchenLayout>
             </ProtectedRoute>
           }
         />
+        <Route path="/pos" element={<Navigate to="/kitchen" replace />} />
 
-        {/* Rider Delivery Portal (Strictly Restricted to RIDER Role) */}
+        {/* 4. Rider Delivery Portal (STRICTLY RIDER ONLY) */}
         <Route
           path="/rider"
           element={

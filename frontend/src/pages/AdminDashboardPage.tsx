@@ -73,7 +73,7 @@ export const AdminDashboardPage: React.FC = () => {
     addCategory,
     deleteCategory,
     addMenuItem,
-    updateMenuItemPrice,
+    updateMenuItem,
     toggleMenuItemAvailability,
     addSupplier,
     toggleSupplierActive,
@@ -109,9 +109,14 @@ export const AdminDashboardPage: React.FC = () => {
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newPrice, setNewPrice] = useState('');
+  const [newImageUrl, setNewImageUrl] = useState('');
   const [newCatId, setNewCatId] = useState(categories[0]?.id || 1);
-  const [editingPriceId, setEditingPriceId] = useState<number | null>(null);
-  const [editingPriceVal, setEditingPriceVal] = useState('');
+  const [editingItemId, setEditingItemId] = useState<number | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editPrice, setEditPrice] = useState('');
+  const [editCatId, setEditCatId] = useState<number>(1);
+  const [editImageUrl, setEditImageUrl] = useState('');
 
   // Suppliers & Expenses state
   const [supplierSearch, setSupplierSearch] = useState('');
@@ -138,15 +143,14 @@ export const AdminDashboardPage: React.FC = () => {
   const startMs = new Date(`${fromDate}T00:00:00`).getTime();
   const endMs = new Date(`${toDate}T23:59:59`).getTime();
 
-  const validOrders = orders.filter((o) => {
+  const rangeOrders = orders.filter((o) => {
     const t = new Date(o.createdAt).getTime();
-    return (
-      o.status !== 'CANCELLED' &&
-      o.status !== 'REJECTED' &&
-      t >= startMs &&
-      t <= endMs
-    );
+    return t >= startMs && t <= endMs;
   });
+
+  const validOrders = rangeOrders.filter(
+    (o) => o.status !== 'CANCELLED' && o.status !== 'REJECTED',
+  );
 
   const rangeExpenses = expenses.filter((e) => {
     const t = new Date(e.expenseDate).getTime();
@@ -185,7 +189,7 @@ export const AdminDashboardPage: React.FC = () => {
     <div className="container-xl py-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div className="cz-section-heading mb-0">
-          <h3 className="fw-bold mb-0">Admin Panel — Reports, Inventory & Full CRUD</h3>
+          <h3 className="fw-bold mb-0">Manager Dashboard — Revenue Figures, Menu Editor &amp; Full CRUD</h3>
         </div>
         <div className="d-flex flex-wrap gap-1">
           <button
@@ -360,6 +364,60 @@ export const AdminDashboardPage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+
+          {/* Read-Only Order Revenue Figures (Manager views figures only; Kitchen handles Accept/Reject) */}
+          <div className="cz-kpi-card mt-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h6 className="fw-bold mb-0">Order Revenue Figures (Read-Only Summary)</h6>
+                <div className="small text-muted">
+                  Managers monitor financial revenue figures only — order acceptance &amp; cooking are handled exclusively in the Kitchen Portal
+                </div>
+              </div>
+              <span className="badge bg-dark text-warning">
+                {rangeOrders.length} Order{rangeOrders.length !== 1 ? 's' : ''} in Selected Range
+              </span>
+            </div>
+            <div className="table-responsive">
+              <table className="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th className="text-end">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rangeOrders.map((o) => (
+                    <tr key={o.id}>
+                      <td className="fw-bold">{o.orderNumber}</td>
+                      <td className="small text-muted">{new Date(o.createdAt).toLocaleDateString()}</td>
+                      <td className="small">
+                        <span className="badge bg-dark text-warning me-1">{o.paymentMethod}</span>
+                        <span className={`badge ${o.paymentStatus === 'PAID' ? 'bg-success' : 'bg-secondary'}`}>
+                          {o.paymentStatus}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="badge bg-light text-dark border">{o.status}</span>
+                      </td>
+                      <td className="text-end fw-bold text-success">
+                        {o.status === 'REJECTED' || o.status === 'CANCELLED' ? (
+                          <span className="text-muted text-decoration-line-through">
+                            Rs. {o.total.toLocaleString()}
+                          </span>
+                        ) : (
+                          `Rs. ${o.total.toLocaleString()}`
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </>
@@ -587,10 +645,12 @@ export const AdminDashboardPage: React.FC = () => {
                     name: newName,
                     description: newDesc || 'Freshly prepared ServeStack signature special.',
                     price: Number(newPrice),
+                    imageUrl: newImageUrl.trim() || undefined,
                   });
                   setNewName('');
                   setNewDesc('');
                   setNewPrice('');
+                  setNewImageUrl('');
                 }}
                 className="d-flex flex-column gap-2"
               >
@@ -602,6 +662,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <input className="form-control form-control-sm" placeholder="Item Name (e.g. Malai Boti Pizza)" value={newName} onChange={(e) => setNewName(e.target.value)} required />
                 <input className="form-control form-control-sm" placeholder="Short description" value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
                 <input type="number" className="form-control form-control-sm" placeholder="Price (Rs.)" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} required />
+                <input className="form-control form-control-sm" placeholder="Image URL (optional)" value={newImageUrl} onChange={(e) => setNewImageUrl(e.target.value)} />
                 <button className="btn cz-btn-orange btn-sm fw-bold">
                   <Plus size={14} className="me-1" /> Add Menu Item
                 </button>
@@ -611,7 +672,98 @@ export const AdminDashboardPage: React.FC = () => {
 
           <div className="col-lg-8">
             <div className="cz-kpi-card">
-              <h5 className="fw-bold mb-3">Manage Menu Items ({menuItems.length}) — Edit Price / Deactivate</h5>
+              <h5 className="fw-bold mb-3">Manager Menu Editor ({menuItems.length} Items) — Full Edit &amp; Availability</h5>
+
+              {editingItemId !== null && (
+                <div className="p-3 mb-3 rounded-3 border border-warning bg-warning bg-opacity-10">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <h6 className="fw-bold mb-0">Editing Menu Item #{editingItemId}</h6>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-dark py-0 px-2"
+                      onClick={() => setEditingItemId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <form
+                    className="row g-2"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!editName.trim() || !editPrice) return;
+                      await updateMenuItem(editingItemId, {
+                        name: editName.trim(),
+                        categoryId: Number(editCatId),
+                        price: Number(editPrice),
+                        description: editDesc.trim(),
+                        imageUrl: editImageUrl.trim() || undefined,
+                      });
+                      setEditingItemId(null);
+                    }}
+                  >
+                    <div className="col-sm-6">
+                      <label className="small fw-semibold">Item Name</label>
+                      <input
+                        className="form-control form-control-sm"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="col-sm-3">
+                      <label className="small fw-semibold">Category</label>
+                      <select
+                        className="form-select form-select-sm"
+                        value={editCatId}
+                        onChange={(e) => setEditCatId(Number(e.target.value))}
+                      >
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-sm-3">
+                      <label className="small fw-semibold">Price (Rs.)</label>
+                      <input
+                        type="number"
+                        className="form-control form-control-sm"
+                        value={editPrice}
+                        onChange={(e) => setEditPrice(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <label className="small fw-semibold">Description</label>
+                      <input
+                        className="form-control form-control-sm"
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <label className="small fw-semibold">Image URL</label>
+                      <input
+                        className="form-control form-control-sm"
+                        value={editImageUrl}
+                        onChange={(e) => setEditImageUrl(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 d-flex justify-content-end gap-2 mt-2">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary"
+                        onClick={() => setEditingItemId(null)}
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn btn-sm btn-dark text-warning fw-bold px-3">
+                        Save Menu Changes
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
               <div className="table-responsive">
                 <table className="table table-sm align-middle">
                   <thead>
@@ -626,30 +778,15 @@ export const AdminDashboardPage: React.FC = () => {
                   <tbody>
                     {menuItems.map((m) => (
                       <tr key={m.id}>
-                        <td className="fw-semibold">{m.name}</td>
+                        <td>
+                          <div className="fw-semibold">{m.name}</div>
+                          <div className="small text-muted text-truncate" style={{ maxWidth: 260 }}>
+                            {m.description}
+                          </div>
+                        </td>
                         <td className="small text-muted">{m.category?.name}</td>
                         <td>
-                          {editingPriceId === m.id ? (
-                            <div className="input-group input-group-sm" style={{ width: 130 }}>
-                              <input
-                                type="number"
-                                className="form-control"
-                                value={editingPriceVal}
-                                onChange={(e) => setEditingPriceVal(e.target.value)}
-                              />
-                              <button
-                                className="btn btn-dark"
-                                onClick={async () => {
-                                  await updateMenuItemPrice(m.id, Number(editingPriceVal));
-                                  setEditingPriceId(null);
-                                }}
-                              >
-                                OK
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="fw-bold text-danger">Rs. {m.price}</span>
-                          )}
+                          <span className="fw-bold text-danger">Rs. {m.price}</span>
                         </td>
                         <td>
                           <span className={`badge ${m.isAvailable ? 'bg-success' : 'bg-secondary'}`}>
@@ -660,11 +797,15 @@ export const AdminDashboardPage: React.FC = () => {
                           <button
                             className="btn btn-sm btn-outline-dark py-0 px-2 me-1"
                             onClick={() => {
-                              setEditingPriceId(m.id);
-                              setEditingPriceVal(String(m.price));
+                              setEditingItemId(m.id);
+                              setEditName(m.name);
+                              setEditDesc(m.description || '');
+                              setEditPrice(String(m.price));
+                              setEditCatId(m.categoryId || m.category?.id || categories[0]?.id || 1);
+                              setEditImageUrl(m.imageUrl || '');
                             }}
                           >
-                            Edit Price
+                            Edit Item
                           </button>
                           <button
                             className={`btn btn-sm py-0 px-2 ${m.isAvailable ? 'btn-outline-danger' : 'btn-outline-success'}`}

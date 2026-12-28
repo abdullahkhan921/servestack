@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bike,
+  ChefHat,
   ChevronRight,
   Crosshair,
   MapPin,
@@ -263,20 +264,21 @@ export const LocationModal: React.FC = () => {
 export const AuthModal: React.FC = () => {
   const { authModalOpen, setAuthModalOpen, login, showToast } = useApp();
   const navigate = useNavigate();
-  const [portal, setPortal] = useState<'customer' | 'manager' | 'rider'>('customer');
+  const [portal, setPortal] = useState<'customer' | 'manager' | 'kitchen' | 'rider'>('customer');
   const [email, setEmail] = useState('customer@servestack.pk');
   const [password, setPassword] = useState('Customer123!');
   const [err, setErr] = useState('');
 
   if (!authModalOpen) return null;
 
-  const portalRoles: Record<'customer' | 'manager' | 'rider', UserRole[]> = {
+  const portalRoles: Record<'customer' | 'manager' | 'kitchen' | 'rider', UserRole[]> = {
     customer: ['CUSTOMER'],
-    manager: ['ADMIN', 'STAFF'],
+    manager: ['ADMIN'],
+    kitchen: ['STAFF'],
     rider: ['RIDER'],
   };
 
-  const switchPortal = (p: 'customer' | 'manager' | 'rider') => {
+  const switchPortal = (p: 'customer' | 'manager' | 'kitchen' | 'rider') => {
     setPortal(p);
     setErr('');
     if (p === 'customer') {
@@ -285,6 +287,9 @@ export const AuthModal: React.FC = () => {
     } else if (p === 'manager') {
       setEmail('admin@servestack.pk');
       setPassword('Admin123!');
+    } else if (p === 'kitchen') {
+      setEmail('staff@servestack.pk');
+      setPassword('Staff123!');
     } else {
       setEmail('rider@servestack.pk');
       setPassword('Rider123!');
@@ -327,37 +332,46 @@ export const AuthModal: React.FC = () => {
             </div>
             <h5 className="fw-bold mb-1">ServeStack Portal Sign-In</h5>
             <div className="small text-muted">
-              Select your role portal — access is enforced via JWT &amp; RBAC
+              Select your dedicated portal — access is strictly isolated per role
             </div>
           </div>
 
           <div className="btn-group btn-group-sm w-100 mb-3">
             <button
               type="button"
-              className={`btn fw-bold d-inline-flex align-items-center justify-content-center gap-1 ${
+              className={`btn fw-bold px-1 d-inline-flex align-items-center justify-content-center gap-1 ${
                 portal === 'customer' ? 'btn-warning text-dark' : 'btn-outline-dark'
               }`}
               onClick={() => switchPortal('customer')}
             >
-              <ShoppingBag size={14} /> Customer
+              <ShoppingBag size={13} /> Customer
             </button>
             <button
               type="button"
-              className={`btn fw-bold d-inline-flex align-items-center justify-content-center gap-1 ${
+              className={`btn fw-bold px-1 d-inline-flex align-items-center justify-content-center gap-1 ${
                 portal === 'manager' ? 'btn-dark text-warning' : 'btn-outline-dark'
               }`}
               onClick={() => switchPortal('manager')}
             >
-              <ShieldCheck size={14} /> Manager / Staff
+              <ShieldCheck size={13} /> Manager
             </button>
             <button
               type="button"
-              className={`btn fw-bold d-inline-flex align-items-center justify-content-center gap-1 ${
+              className={`btn fw-bold px-1 d-inline-flex align-items-center justify-content-center gap-1 ${
+                portal === 'kitchen' ? 'btn-danger text-white' : 'btn-outline-dark'
+              }`}
+              onClick={() => switchPortal('kitchen')}
+            >
+              <ChefHat size={13} /> Kitchen
+            </button>
+            <button
+              type="button"
+              className={`btn fw-bold px-1 d-inline-flex align-items-center justify-content-center gap-1 ${
                 portal === 'rider' ? 'btn-success text-white' : 'btn-outline-dark'
               }`}
               onClick={() => switchPortal('rider')}
             >
-              <Bike size={14} /> Rider
+              <Bike size={13} /> Rider
             </button>
           </div>
 
