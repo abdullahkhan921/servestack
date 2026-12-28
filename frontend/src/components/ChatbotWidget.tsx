@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
-import { Bot, MessageCircle, Send, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Bot, Loader2, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { api } from '../services/api';
-import { useApp } from '../context/AppContext';
 
 interface Msg {
   id: number;
@@ -18,80 +17,71 @@ const QUICK_PROMPTS = [
 ];
 
 export const ChatbotWidget: React.FC = () => {
-  const { apiConnected, menuItems, promotions, orders, selectedBranch } = useApp();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [sessionId] = useState(() => `web_${Date.now()}`);
   const [messages, setMessages] = useState<Msg[]>([
     {
       id: 1,
       sender: 'bot',
-      text: 'Hey! 👋 I am the ServeStack In-App Assistant. Ask me about our cheesy menu, deals, order tracking, or top-rated recommendations!',
+      text: 'Hey! 👋 I am the ServeStack AI Assistant. Ask me anything about our live menu, prices, ingredients, active deals, or order tracking (e.g. ORD-1001)!',
     },
   ]);
 
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, loading, open]);
+
   const sendMessage = async (textToSend?: string) => {
     const text = (textToSend ?? input).trim();
-    if (!text) return;
+    if (!text || loading) return;
     setInput('');
 
+    const historyPayload = messages
+      .slice(-10)
+      .map((m) => ({
+        role: m.sender === 'user' ? ('user' as const) : ('model' as const),
+        text: m.text,
+      }));
+
+    const orderMatch = text.match(/ORD-[A-Z0-9-]+/i);
+
     setMessages((prev) => [...prev, { id: Date.now(), sender: 'user', text }]);
+    setLoading(true);
 
-    if (apiConnected) {
-      try {
-        const res = await api.post('/chatbot/message', { message: text });
-        setMessages((prev) => [
-          ...prev,
-          { id: Date.now() + 1, sender: 'bot', text: res.data.reply },
-        ]);
-        return;
-      } catch {
-        // local fallback
-      }
+    try {
+      const res = await api.post('/chat', {
+        message: text,
+        history: historyPayload,
+        orderId: orderMatch ? orderMatch[0].toUpperCase() : undefined,
+        sessionId,
+      });
+
+      const replyText =
+        res.data?.reply ||
+        'I received your message, but could not generate a response right now. Please try again!';
+
+      setMessages((prev) => [
+        ...prev,
+        { id: Date.now() + 1, sender: 'bot', text: replyText },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: 'bot',
+          text: 'Sorry, I am having trouble reaching the ServeStack AI server right now. Please try again in a few seconds!',
+        },
+      ]);
+    } finally {
+      setLoading(false);
     }
-
-    const lower = text.toLowerCase();
-    let reply = '';
-    if (lower.includes('deal') || lower.includes('promo') || lower.includes('discount')) {
-      reply =
-        '🔥 Active ServeStack Deals:\n' +
-        promotions.map((p) => `• ${p.title} — Use code ${p.code}`).join('\n');
-    } else if (lower.includes('track')) {
-      const match = text.match(/ORD-\d+/i);
-      const found = match
-        ? orders.find((o) => o.orderNumber.toUpperCase() === match[0].toUpperCase())
-        : orders[0];
-      reply = found
-        ? `📦 Order ${found.orderNumber} is currently ${found.status} (Delivery: ${found.deliveryStatus}, Total: Rs. ${found.total}).`
-        : 'Please provide your Order Number like ORD-1001.';
-    } else if (lower.includes('location') || lower.includes('where') || lower.includes('address')) {
-      reply = `📍 ServeStack Branch: ${selectedBranch.name}\n${selectedBranch.address}\nETA: ${selectedBranch.eta}`;
-    } else if (lower.includes('recommend') || lower.includes('best')) {
-      const top = menuItems.filter((m) => m.isFeatured).slice(0, 3);
-      reply =
-        '⭐ Top BERT-Rated Recommendations:\n' +
-        top.map((m) => `• ${m.name} — Rs. ${m.price} (${m.sentimentPercent || 95}% positive)`).join('\n');
-    } else {
-      const cap = lower.match(/under\s+(\d+)/);
-      const maxPrice = cap ? Number(cap[1]) : Infinity;
-      const matches = menuItems
-        .filter((m) => {
-          const priceOk = m.price <= maxPrice;
-          const kwOk =
-            lower.includes('burger')
-              ? m.name.toLowerCase().includes('burger')
-              : lower.includes('pizza')
-              ? m.name.toLowerCase().includes('pizza')
-              : true;
-          return priceOk && kwOk;
-        })
-        .slice(0, 4);
-      reply =
-        matches.length > 0
-          ? '🍔 Matching Menu Items:\n' + matches.map((m) => `• ${m.name} — Rs. ${m.price}`).join('\n')
-          : 'Try asking about pizzas, burgers under 600, active deals, or track ORD-1001!';
-    }
-
-    setMessages((prev) => [...prev, { id: Date.now() + 1, sender: 'bot', text: reply }]);
   };
 
   return (
@@ -105,18 +95,29 @@ export const ChatbotWidget: React.FC = () => {
             <div className="d-flex align-items-center gap-2 fw-bold">
               <Bot size={20} />
               <div>
-                <div style={{ lineHeight: 1.1 }}>ServeStack Assistant</div>
+                <div className="d-flex align-items-center gap-1" style={{ lineHeight: 1.1 }}>
+                  <span>ServeStack Assistant</span>
+                  <Sparkles size={13} />
+                </div>
                 <div className="text-white-50" style={{ fontSize: '0.7rem' }}>
-                  In-App Chatbot • Instant Help
+                  AI-Powered • Live Menu &amp; Order Tracking
                 </div>
               </div>
             </div>
-            <button className="btn btn-sm btn-warning rounded-circle p-1" onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className="btn btn-sm btn-warning rounded-circle p-1"
+              aria-label="Close ServeStack Assistant"
+              onClick={() => setOpen(false)}
+            >
               <X size={15} />
             </button>
           </div>
 
-          <div className="flex-grow-1 overflow-auto p-3 d-flex flex-column gap-2 bg-light">
+          <div
+            ref={scrollRef}
+            className="flex-grow-1 overflow-auto p-3 d-flex flex-column gap-2 bg-light"
+          >
             {messages.map((m) => (
               <div
                 key={m.id}
@@ -125,11 +126,21 @@ export const ChatbotWidget: React.FC = () => {
                     ? 'align-self-end bg-dark text-white'
                     : 'align-self-start bg-white border'
                 }`}
-                style={{ maxWidth: '85%', whiteSpace: 'pre-line' }}
+                style={{ maxWidth: '86%', whiteSpace: 'pre-line' }}
               >
                 {m.text}
               </div>
             ))}
+
+            {loading && (
+              <div
+                className="align-self-start bg-white border p-2 px-3 rounded-4 small text-muted d-inline-flex align-items-center gap-2"
+                style={{ maxWidth: '86%' }}
+              >
+                <Loader2 size={14} className="spin" style={{ animation: 'spin 1s linear infinite' }} />
+                <span>ServeStack Assistant is thinking...</span>
+              </div>
+            )}
           </div>
 
           <div className="px-2 pt-2 bg-white border-top d-flex gap-1 overflow-auto">
@@ -137,6 +148,7 @@ export const ChatbotWidget: React.FC = () => {
               <button
                 key={q}
                 type="button"
+                disabled={loading}
                 onClick={() => sendMessage(q)}
                 className="btn btn-sm btn-outline-secondary rounded-pill text-nowrap"
                 style={{ fontSize: '0.72rem' }}
@@ -155,18 +167,29 @@ export const ChatbotWidget: React.FC = () => {
           >
             <input
               className="form-control form-control-sm rounded-pill px-3"
-              placeholder="Ask about menu, deals, tracking..."
+              placeholder="Ask about menu, ingredients, deals, or ORD-1001..."
               value={input}
+              disabled={loading}
               onChange={(e) => setInput(e.target.value)}
             />
-            <button type="submit" className="btn btn-sm cz-btn-orange rounded-circle p-2">
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              className="btn btn-sm cz-btn-orange rounded-circle p-2"
+              aria-label="Send message"
+            >
               <Send size={15} />
             </button>
           </form>
         </div>
       )}
 
-      <button type="button" className="cz-chatbot-fab" onClick={() => setOpen((o) => !o)}>
+      <button
+        type="button"
+        className="cz-chatbot-fab"
+        aria-label="Open ServeStack AI Assistant"
+        onClick={() => setOpen((o) => !o)}
+      >
         <MessageCircle size={20} />
         <span className="d-none d-sm-inline">Chat with ServeStack</span>
       </button>

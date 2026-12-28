@@ -21,6 +21,8 @@ services:
         generateValue: true
       - key: CORS_ORIGIN
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
 
   - type: web
     name: servestack-web

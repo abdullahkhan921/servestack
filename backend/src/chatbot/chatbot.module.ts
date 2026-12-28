@@ -6,14 +6,14 @@ import { Order } from '../orders/entities/order.entity';
 import { Promotion } from '../promotions/entities/promotion.entity';
 import { RecommendationsModule } from '../recommendations/recommendations.module';
 import { ChatbotService } from './chatbot.service';
-import { ChatbotController } from './chatbot.controller';
+import { ChatController, ChatbotController } from './chatbot.controller';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ChatMessage, MenuItem, Order, Promotion]),
     RecommendationsModule,
   ],
-  controllers: [ChatbotController],
+  controllers: [ChatController, ChatbotController],
   providers: [ChatbotService],
   exports: [ChatbotService],
 })

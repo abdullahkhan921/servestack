@@ -39,6 +39,7 @@ services:
       RUN_SEED: "true"
       JWT_SECRET: ${JWT_SECRET:-servestack-docker-super-secret-jwt-2026}
       CORS_ORIGIN: "*"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
       - "3000:3000"
 
