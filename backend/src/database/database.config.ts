@@ -16,6 +16,12 @@ export const buildTypeOrmOptions = (
     logging: configService.get<string>('NODE_ENV') === 'development'
       ? ['error', 'warn']
       : ['error'],
+    extra: {
+      max: 12,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+      keepAlive: true,
+    },
   };
 
   if (databaseUrl && databaseUrl.trim().length > 0) {

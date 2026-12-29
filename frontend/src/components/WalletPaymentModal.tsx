@@ -86,7 +86,7 @@ export const WalletPaymentModal: React.FC<WalletPaymentModalProps> = ({
     setStage('processing');
 
     // Realistic 2.4s wait simulating USSD / App MPIN confirmation push on customer's phone
-    await new Promise((resolve) => setTimeout(resolve, 2400));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Try live NestJS backend endpoint if connected & orderId exists
     if (apiConnected && orderId) {

@@ -26,8 +26,6 @@ const PORTAL_META: Record<
     badge: string;
     accent: string;
     allowedRoles: UserRole[];
-    defaultEmail: string;
-    defaultPass: string;
   }
 > = {
   customer: {
@@ -36,8 +34,6 @@ const PORTAL_META: Record<
     badge: 'CUSTOMER',
     accent: '#f15b25',
     allowedRoles: ['CUSTOMER'],
-    defaultEmail: 'customer@servestack.pk',
-    defaultPass: 'Customer123!',
   },
   manager: {
     title: 'Manager Portal',
@@ -45,8 +41,6 @@ const PORTAL_META: Record<
     badge: 'MANAGER ONLY',
     accent: '#111827',
     allowedRoles: ['ADMIN'],
-    defaultEmail: 'admin@servestack.pk',
-    defaultPass: 'Admin123!',
   },
   kitchen: {
     title: 'Kitchen Portal',
@@ -54,8 +48,6 @@ const PORTAL_META: Record<
     badge: 'KITCHEN ONLY',
     accent: '#c2410c',
     allowedRoles: ['STAFF'],
-    defaultEmail: 'staff@servestack.pk',
-    defaultPass: 'Staff123!',
   },
   rider: {
     title: 'Rider Delivery Portal',
@@ -63,8 +55,6 @@ const PORTAL_META: Record<
     badge: 'RIDER ONLY',
     accent: '#059669',
     allowedRoles: ['RIDER'],
-    defaultEmail: 'rider@servestack.pk',
-    defaultPass: 'Rider123!',
   },
 };
 
@@ -81,8 +71,8 @@ export const PortalLoginPage: React.FC = () => {
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState(PORTAL_META[portal].defaultEmail);
-  const [password, setPassword] = useState(PORTAL_META[portal].defaultPass);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -91,8 +81,8 @@ export const PortalLoginPage: React.FC = () => {
     if (p && ['customer', 'manager', 'kitchen', 'rider'].includes(p)) {
       setPortal(p);
       setIsRegister(false);
-      setEmail(PORTAL_META[p].defaultEmail);
-      setPassword(PORTAL_META[p].defaultPass);
+      setEmail('');
+      setPassword('');
       setError('');
     }
   }, [searchParams]);
@@ -100,8 +90,8 @@ export const PortalLoginPage: React.FC = () => {
   const switchPortal = (next: PortalTab) => {
     setPortal(next);
     setIsRegister(false);
-    setEmail(PORTAL_META[next].defaultEmail);
-    setPassword(PORTAL_META[next].defaultPass);
+    setEmail('');
+    setPassword('');
     setError('');
     setSearchParams({ portal: next });
   };
@@ -159,20 +149,17 @@ export const PortalLoginPage: React.FC = () => {
             </span>
             <span>ServeStack</span>
           </Link>
-          <span
-            className="badge rounded-pill px-3 py-2"
-            style={{
-              background: apiConnected ? 'rgba(34,197,94,0.18)' : 'rgba(249,115,22,0.2)',
-              color: apiConnected ? '#4ade80' : '#fb923c',
-            }}
-          >
-            <span className="d-none d-sm-inline">
-              {apiConnected ? '● Live NestJS + PostgreSQL Auth' : '● Preview Auth Mode'}
+          {apiConnected && (
+            <span
+              className="badge rounded-pill px-3 py-2"
+              style={{
+                background: 'rgba(34,197,94,0.18)',
+                color: '#4ade80',
+              }}
+            >
+              ● Secure Portal Connected
             </span>
-            <span className="d-sm-none">
-              {apiConnected ? '● Live Auth' : '● Preview'}
-            </span>
-          </span>
+          )}
         </div>
 
         {/* Main Card */}
@@ -355,62 +342,6 @@ export const PortalLoginPage: React.FC = () => {
                   : `Sign In to ${meta.title}`}
               </button>
             </form>
-
-            {/* Role-Specific Account Autofill */}
-            <div className="mt-4 p-3 rounded-3 bg-light border small">
-              <div className="fw-bold text-dark mb-2">Role Account (Click to Autofill):</div>
-              <div className="d-flex flex-wrap gap-2">
-                {portal === 'customer' && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger fw-semibold"
-                    onClick={() => {
-                      setIsRegister(false);
-                      setEmail('customer@servestack.pk');
-                      setPassword('Customer123!');
-                    }}
-                  >
-                    Customer: customer@servestack.pk
-                  </button>
-                )}
-                {portal === 'manager' && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-dark fw-semibold"
-                    onClick={() => {
-                      setEmail('admin@servestack.pk');
-                      setPassword('Admin123!');
-                    }}
-                  >
-                    Manager (ADMIN): admin@servestack.pk
-                  </button>
-                )}
-                {portal === 'kitchen' && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger fw-semibold"
-                    onClick={() => {
-                      setEmail('staff@servestack.pk');
-                      setPassword('Staff123!');
-                    }}
-                  >
-                    Kitchen (STAFF): staff@servestack.pk
-                  </button>
-                )}
-                {portal === 'rider' && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-success fw-semibold"
-                    onClick={() => {
-                      setEmail('rider@servestack.pk');
-                      setPassword('Rider123!');
-                    }}
-                  >
-                    Rider (RIDER): rider@servestack.pk
-                  </button>
-                )}
-              </div>
-            </div>
 
             <div className="text-center mt-3">
               <Link to="/" className="small text-muted text-decoration-none d-inline-flex align-items-center gap-1">

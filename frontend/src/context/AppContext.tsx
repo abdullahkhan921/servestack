@@ -242,50 +242,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const checkHealth = async () => {
-        try {
-          return await api.get('/health', { timeout: 35000 });
-        } catch {
-          await new Promise((r) => setTimeout(r, 2500));
-          return await api.get('/health', { timeout: 35000 });
+      const loadPublicData = () =>
+        Promise.all([
+          api.get('/categories', { timeout: 25000 }).catch(() => null),
+          api.get('/menu-items', { timeout: 25000 }).catch(() => null),
+          api.get('/promotions', { timeout: 25000 }).catch(() => null),
+          api.get('/reviews', { timeout: 25000 }).catch(() => null),
+        ]);
+
+      let [catRes, menuRes, promoRes, revRes] = await loadPublicData();
+      if (!catRes && !menuRes && !cancelled) {
+        await new Promise((r) => setTimeout(r, 1200));
+        [catRes, menuRes, promoRes, revRes] = await loadPublicData();
+      }
+      if (cancelled) return;
+
+      if (catRes || menuRes || promoRes || revRes) {
+        setApiConnected(true);
+        if (catRes?.data?.length) {
+          setCategories(
+            catRes.data.map((c: Category, idx: number) => ({
+              ...c,
+              imageUrl: c.imageUrl || DEMO_CATEGORIES[idx % DEMO_CATEGORIES.length]?.imageUrl,
+            })),
+          );
         }
-      };
-      try {
-        const res = await checkHealth();
-        if (cancelled) return;
-        if (res.data?.status === 'ok') {
-          setApiConnected(true);
-          const [catRes, menuRes, promoRes, revRes] = await Promise.all([
-            api.get('/categories').catch(() => null),
-            api.get('/menu-items').catch(() => null),
-            api.get('/promotions').catch(() => null),
-            api.get('/reviews').catch(() => null),
-          ]);
-          if (cancelled) return;
-          if (catRes?.data?.length) {
-            setCategories(
-              catRes.data.map((c: Category, idx: number) => ({
-                ...c,
-                imageUrl: c.imageUrl || DEMO_CATEGORIES[idx % DEMO_CATEGORIES.length]?.imageUrl,
-              })),
-            );
-          }
-          if (menuRes?.data?.length) {
-            setMenuItems(
-              menuRes.data.map((m: MenuItem, idx: number) => ({
-                ...m,
-                price: Number(m.price),
-                imageUrl: m.imageUrl || DEMO_MENU_ITEMS[idx % DEMO_MENU_ITEMS.length]?.imageUrl,
-                rating: 4.8,
-                sentimentPercent: 95,
-              })),
-            );
-          }
-          if (promoRes?.data?.length) setPromotions(promoRes.data);
-          if (revRes?.data?.length) setReviews(revRes.data);
+        if (menuRes?.data?.length) {
+          setMenuItems(
+            menuRes.data.map((m: MenuItem, idx: number) => ({
+              ...m,
+              price: Number(m.price),
+              imageUrl: m.imageUrl || DEMO_MENU_ITEMS[idx % DEMO_MENU_ITEMS.length]?.imageUrl,
+              rating: 4.8,
+              sentimentPercent: 95,
+            })),
+          );
         }
-      } catch {
-        if (!cancelled) setApiConnected(false);
+        if (promoRes?.data?.length) setPromotions(promoRes.data);
+        if (revRes?.data?.length) setReviews(revRes.data);
+      } else {
+        setApiConnected(false);
       }
     })();
     return () => {
@@ -306,10 +302,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       : '/orders/my-orders';
     const [ordRes, invRes, supRes, purRes, expRes, ridRes, usrRes] = await Promise.all([
       api.get(ordersEndpoint).catch(() => null),
-      isAdminOrStaff ? api.get('/inventory').catch(() => null) : Promise.resolve(null),
-      isAdminOrStaff ? api.get('/suppliers').catch(() => null) : Promise.resolve(null),
-      isAdminOrStaff ? api.get('/purchases').catch(() => null) : Promise.resolve(null),
-      isAdminOrStaff ? api.get('/expenses').catch(() => null) : Promise.resolve(null),
+      isAdmin ? api.get('/inventory').catch(() => null) : Promise.resolve(null),
+      isAdmin ? api.get('/suppliers').catch(() => null) : Promise.resolve(null),
+      isAdmin ? api.get('/purchases').catch(() => null) : Promise.resolve(null),
+      isAdmin ? api.get('/expenses').catch(() => null) : Promise.resolve(null),
       isAdminOrStaff
         ? api.get('/riders').catch(() => null)
         : isRider
@@ -1098,7 +1094,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem('servestack_user', JSON.stringify(loggedInUser));
       setUser(loggedInUser);
       setAuthModalOpen(false);
-      await hydrateProtectedData(loggedInUser.role);
+      void hydrateProtectedData(loggedInUser.role);
       showToast(`Welcome back, ${loggedInUser.name} (${loggedInUser.role})!`);
       return { ok: true, message: 'Signed in!', user: loggedInUser };
     } catch (err: unknown) {
