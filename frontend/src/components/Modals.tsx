@@ -265,8 +265,8 @@ export const AuthModal: React.FC = () => {
   const { authModalOpen, setAuthModalOpen, login, showToast } = useApp();
   const navigate = useNavigate();
   const [portal, setPortal] = useState<'customer' | 'manager' | 'kitchen' | 'rider'>('customer');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('customer@servestack.pk');
+  const [password, setPassword] = useState('Customer123!');
   const [err, setErr] = useState('');
 
   if (!authModalOpen) return null;
@@ -281,8 +281,19 @@ export const AuthModal: React.FC = () => {
   const switchPortal = (p: 'customer' | 'manager' | 'kitchen' | 'rider') => {
     setPortal(p);
     setErr('');
-    setEmail('');
-    setPassword('');
+    if (p === 'customer') {
+      setEmail('customer@servestack.pk');
+      setPassword('Customer123!');
+    } else if (p === 'manager') {
+      setEmail('admin@servestack.pk');
+      setPassword('Admin123!');
+    } else if (p === 'kitchen') {
+      setEmail('staff@servestack.pk');
+      setPassword('Staff123!');
+    } else {
+      setEmail('rider@servestack.pk');
+      setPassword('Rider123!');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

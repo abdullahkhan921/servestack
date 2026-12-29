@@ -19,10 +19,6 @@ import { InventoryItem } from '../inventory/entities/inventory-item.entity';
 
 @Injectable()
 export class MenuService {
-  private categoriesCache: { data: Category[]; expiresAt: number } | null = null;
-  private menuItemsCache: { data: any[]; expiresAt: number } | null = null;
-  private readonly cacheTtlMs = 60_000;
-
   constructor(
     @InjectRepository(Category)
     private readonly categoryRepo: Repository<Category>,
@@ -33,11 +29,6 @@ export class MenuService {
     @InjectRepository(InventoryItem)
     private readonly inventoryRepo: Repository<InventoryItem>,
   ) {}
-
-  private invalidateCache() {
-    this.categoriesCache = null;
-    this.menuItemsCache = null;
-  }
 
   // ---- Categories ----
 
@@ -53,28 +44,21 @@ export class MenuService {
       description: dto.description?.trim() ?? null,
       isActive: true,
     });
-    const saved = await this.categoryRepo.save(category);
-    this.invalidateCache();
-    return saved;
+    return this.categoryRepo.save(category);
   }
 
-  async findAllCategories(activeOnly = false): Promise<Category[]> {
-    if (!activeOnly && this.categoriesCache && Date.now() < this.categoriesCache.expiresAt) {
-      return this.categoriesCache.data;
-    }
-    const rows = await this.categoryRepo.find({
+  findAllCategories(activeOnly = false): Promise<Category[]> {
+    return this.categoryRepo.find({
       where: activeOnly ? { isActive: true } : {},
+      relations: ['menuItems'],
       order: { name: 'ASC' },
     });
-    if (!activeOnly) {
-      this.categoriesCache = { data: rows, expiresAt: Date.now() + this.cacheTtlMs };
-    }
-    return rows;
   }
 
   async findOneCategory(id: number): Promise<Category> {
     const category = await this.categoryRepo.findOne({
       where: { id },
+      relations: ['menuItems'],
     });
     if (!category) {
       throw new NotFoundException(`Category #${id} not found`);
@@ -85,9 +69,7 @@ export class MenuService {
   async updateCategory(id: number, dto: UpdateCategoryDto): Promise<Category> {
     const category = await this.findOneCategory(id);
     Object.assign(category, dto);
-    const saved = await this.categoryRepo.save(category);
-    this.invalidateCache();
-    return saved;
+    return this.categoryRepo.save(category);
   }
 
   async removeCategory(id: number) {
@@ -101,7 +83,6 @@ export class MenuService {
       );
     }
     await this.categoryRepo.remove(category);
-    this.invalidateCache();
     return { message: `Category #${id} removed successfully` };
   }
 
@@ -126,7 +107,6 @@ export class MenuService {
       await this.replaceIngredients(saved.id, dto.ingredients);
     }
 
-    this.invalidateCache();
     return this.findOneMenuItem(saved.id);
   }
 
@@ -135,11 +115,6 @@ export class MenuService {
     availableOnly?: boolean;
     search?: string;
   }) {
-    const isUnfiltered = !filters?.categoryId && !filters?.availableOnly && !filters?.search?.trim();
-    if (isUnfiltered && this.menuItemsCache && Date.now() < this.menuItemsCache.expiresAt) {
-      return this.menuItemsCache.data;
-    }
-
     const where: any = {};
     if (filters?.categoryId) where.categoryId = filters.categoryId;
     if (filters?.availableOnly) where.isAvailable = true;
@@ -149,19 +124,14 @@ export class MenuService {
 
     const items = await this.menuItemRepo.find({
       where,
-      relations: ['category'],
+      relations: ['category', 'ingredients', 'ingredients.inventoryItem'],
       order: { isFeatured: 'DESC', name: 'ASC' },
     });
 
-    const formatted = items.map((item) => ({
+    return items.map((item) => ({
       ...item,
       price: Number(item.price),
     }));
-
-    if (isUnfiltered) {
-      this.menuItemsCache = { data: formatted, expiresAt: Date.now() + this.cacheTtlMs };
-    }
-    return formatted;
   }
 
   async findOneMenuItem(id: number): Promise<MenuItem> {
@@ -198,7 +168,6 @@ export class MenuService {
       await this.replaceIngredients(id, dto.ingredients);
     }
 
-    this.invalidateCache();
     return this.findOneMenuItem(id);
   }
 
@@ -212,7 +181,6 @@ export class MenuService {
     }
     item.isAvailable = false;
     await this.menuItemRepo.save(item);
-    this.invalidateCache();
     return {
       message: `Menu item #${id} deactivated (isAvailable=false) to preserve historical order records`,
       item,
